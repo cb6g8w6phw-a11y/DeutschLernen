@@ -95,11 +95,18 @@ struct StatsView: View {
             Text("Cel: \(goalLevel)").font(.title3.bold())
             Text("Masz \(percent)% drogi do \(goalLevel). Zostało \(left) słów.")
             bandBar(known, total)
+            Text("Minuty dziennie")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Theme.text2)
+            MinutePick(minutes: $dailyMinutes)
+            PaceBars(
+                rows: bands.map { ($0.name, max(0, $0.total - $0.known)) },
+                minutes: dailyMinutes
+            )
             Picker("Na jaki poziom", selection: $goalLevel) {
                 ForEach(ladder, id: \.self) { Text($0).tag($0) }
             }
             .pickerStyle(.segmented)
-            Stepper("Dziennie: \(dailyMinutes) min", value: $dailyMinutes, in: 5...90, step: 5)
             Stepper("Chcę zdążyć w: \(goalDays) dni", value: $goalDays, in: 14...365, step: 7)
             Text(paceLine(daysNeeded: daysNeeded, left: left, perDay: perDay, minutesToMakeIt: minutesToMakeIt))
                 .font(.footnote)

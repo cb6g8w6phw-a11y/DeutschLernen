@@ -219,8 +219,14 @@ struct HomeArrange: View {
 
 struct TodayView: View {
     @EnvironmentObject var store: LearningStore
-    @AppStorage("dailyMinutes") private var dailyMinutes = 45
+    @AppStorage("dailyMinutes") private var dailyMinutes = 20
+    @AppStorage("didPlace") private var didPlace = false
+    @AppStorage("paceChosen") private var paceChosen = false
+    @AppStorage("dailyDoor") private var dailyDoor = ""
     @State private var planTick = 0
+    @State private var showTest = false
+    @State private var showPace = false
+    @State private var showDoor = false
 
     var body: some View {
         NavigationStack {
@@ -249,9 +255,8 @@ struct TodayView: View {
                                 .padding(.vertical, 5)
                                 .background(Theme.ok, in: Capsule())
                             Spacer()
-                            Stepper("\(dailyMinutes) minut", value: $dailyMinutes, in: 15...90, step: 15)
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(Theme.text2)
+                            MinutePick(minutes: $dailyMinutes)
+                                .frame(maxWidth: 220)
                         }
                         if let current {
                             Text(current.title)
@@ -333,6 +338,16 @@ struct TodayView: View {
                         trainTile("Praca", "Szef i współpracownicy", "helmet", dayPlan.blocks.first { $0.kind == "scene" }?.minutes ?? 10) { WorkHubView() }
                         trainTile("Codzienne życie", "Niemiecki poza pracą", "house", dayPlan.blocks.first { $0.kind == "text" }?.minutes ?? 8) { DailySituationsView() }
                     }
+                    Text("Szybko")
+                        .font(.title3.weight(.semibold))
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                        trainTile("15 słów", "Rodzajnik i zdanie", "text.book.closed", 15) { FifteenView() }
+                        trainTile("Test poziomu", "Osiem pytań, A1–B2", "checkmark.seal", 4) { PlacementTest(onDone: { didPlace = true }) }
+                        trainTile("Odpowiedz", "Słyszysz i mówisz", "bubble.left.and.bubble.right", 8) { SpeakBackView() }
+                        trainTile("Luki", "Ze słuchu", "ear", 8) { GapListenView() }
+                        trainTile("Trudne", "To, co mylisz", "exclamationmark.triangle", 10) { HardWords() }
+                        trainTile("Tempo", "10, 20, 30 albo 60 min", "timer", dailyMinutes) { PaceSheet(onDone: { paceChosen = true }) }
+                    }
                     NavigationLink { RepairView() } label: {
                         HStack(spacing: 12) {
                             Image(systemName: "brain")
@@ -371,16 +386,32 @@ struct TodayView: View {
             .screenChrome()
             .containerBackground(for: .navigation) { Color.black }
             .onAppear {
-                if UserDefaults.standard.object(forKey: "minutes45") == nil {
-                    dailyMinutes = 45
-                    UserDefaults.standard.set(true, forKey: "minutes45")
-                }
+                if ![10, 20, 30, 60].contains(dailyMinutes) { dailyMinutes = 30 }
                 DayPlan.ensure(store)
                 planTick += 1
+                if !didPlace { showTest = true }
+                else if !paceChosen { showPace = true }
+                else if dailyDoor != LearningStore.dayKey() { showDoor = true }
             }
             .onChange(of: dailyMinutes) { _, _ in
                 if DayPlan.index() == 0 { DayPlan.rebuild(store) }
                 planTick += 1
+            }
+            .sheet(isPresented: $showTest, onDismiss: {
+                if didPlace, !paceChosen { showPace = true }
+            }) {
+                PlacementTest { didPlace = true }
+            }
+            .sheet(isPresented: $showPace) {
+                PaceSheet {
+                    paceChosen = true
+                    dailyDoor = LearningStore.dayKey()
+                }
+            }
+            .sheet(isPresented: $showDoor) {
+                NavigationStack {
+                    DailyDoor { dailyDoor = LearningStore.dayKey() }
+                }
             }
         }
     }

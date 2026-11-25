@@ -26,6 +26,7 @@ struct QuizView: View {
     @AppStorage("dailyGoal") private var dailyGoal = 20
     @AppStorage("sessionSize") private var savedSize = 20
     var sessionSize: Int = 0
+    var preset: [Word] = []
     var onDone: ((Int) -> Void)? = nil
     @StateObject private var mic = Mic()
 
@@ -402,7 +403,7 @@ struct QuizView: View {
     }
 
     private func start() {
-        queue = store.nextSession(size: size, level: band)
+        queue = preset.isEmpty ? store.nextSession(size: size, level: band) : preset
         index = 0
         score = 0
         requeued = []

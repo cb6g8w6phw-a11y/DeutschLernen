@@ -614,6 +614,26 @@ final class LearningStore: ObservableObject {
             (name, known[name] ?? 0, max(FreqBank.count(name), 1))
         }
     }
+
+    func freshWords(level: String, limit: Int) -> [Word] {
+        let allow = Self.bands(level)
+        var out: [Word] = []
+        var seen = Set<String>()
+        func push(_ word: Word) {
+            let key = Normalizer.clean(word.de)
+            guard stats[word.de] == nil, seen.insert(key).inserted else { return }
+            out.append(word)
+        }
+        for word in FreqBank.all where allow.isEmpty || allow.contains(word.level) {
+            push(word)
+            if out.count == limit { return out }
+        }
+        for word in FreqBank.all {
+            push(word)
+            if out.count == limit { break }
+        }
+        return out
+    }
     var wordOfDay: Word? {
         guard !words.isEmpty else { return nil }
         let day = Calendar.current.ordinality(of: .day, in: .year, for: Date()) ?? 1

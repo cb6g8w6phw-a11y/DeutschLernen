@@ -39,7 +39,13 @@ enum Scenarios {
                  opener: "Haben Sie das nicht gesehen? Mein Stoßfänger ist kaputt."),
         Scenario(id: "mieszkanie", title: "Awaria u wynajmującego", role: "wynajmujący",
                  task: "Ogrzewanie nie działa od wczoraj. Poproś o naprawę jeszcze dziś.",
-                 opener: "Ja, hallo? Was gibt es denn?")
+                 opener: "Ja, hallo? Was gibt es denn?"),
+        Scenario(id: "telefon", title: "Telefon do szefa", role: "szef",
+                 task: "Dzwonisz, że autobus stoi i będziesz 15 minut później. Zapytaj, czy ktoś ma zacząć za ciebie.",
+                 opener: "Firma Meier, guten Tag. Wer spricht denn?"),
+        Scenario(id: "restauracja", title: "Restauracja", role: "kelner",
+                 task: "Chcesz stolik dla dwóch, danie bez cebuli i rachunek osobno.",
+                 opener: "Guten Abend. Haben Sie reserviert?")
     ]
 }
 
