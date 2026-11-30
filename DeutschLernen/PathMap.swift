@@ -2,24 +2,18 @@ import SwiftUI
 
 /// Ścieżka lekcji: zrobione, bieżące, zablokowane. Kolejność jest ta sama co w CourseView.
 struct LessonPath: View {
-    private let stops: [(id: String, title: String, symbol: String)] = [
-        ("jestem", "Jestem", "person.fill"),
-        ("czas", "Godzina", "clock.fill"),
-        ("spoznienie", "Zmiana", "bus.fill"),
-        ("rodzaj", "Rodzajniki", "textformat"),
-        ("przypadek", "Przypadki", "arrow.left.arrow.right"),
-        ("musze", "Muszę", "bolt.fill")
-    ]
-
     @State private var passed: [String] = []
     @State private var lockedNote = ""
 
     var body: some View {
-        let open = stops.firstIndex { !passed.contains($0.id) } ?? stops.count
+        let stops = CourseGate.stops
+        let open = stops.firstIndex { !CourseGate.mastered($0.id) } ?? stops.count
+        let chapter = open < stops.count ? stops[open].chapter : "A2"
+        let _ = passed
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("SEKCJA \(min(open + 1, stops.count))")
+                    Text("\(chapter) · LEKCJA \(min(open + 1, stops.count))")
                         .font(.caption.weight(.bold))
                     Text(open < stops.count ? stops[open].title : "Ścieżka skończona")
                         .font(.title3.bold())
@@ -60,7 +54,7 @@ struct LessonPath: View {
     }
 
     @ViewBuilder
-    private func node(_ stop: (id: String, title: String, symbol: String), state: PathNode.State, previous: String?) -> some View {
+    private func node(_ stop: CourseGate.Stop, state: PathNode.State, previous: String?) -> some View {
         if state == .locked {
             Button {
                 lockedNote = "Najpierw \(previous ?? "poprzednia lekcja"). Ta zostaje zamknięta."
@@ -69,7 +63,7 @@ struct LessonPath: View {
             }
             .buttonStyle(.plain)
         } else {
-            NavigationLink { CourseView() } label: {
+            NavigationLink { CourseView(startID: stop.id) } label: {
                 PathNode(title: stop.title, symbol: stop.symbol, state: state)
             }
             .buttonStyle(.plain)

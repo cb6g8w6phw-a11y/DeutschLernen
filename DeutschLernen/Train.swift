@@ -246,6 +246,36 @@ struct TodayView: View {
                             .padding(.vertical, 8)
                             .background(Color.white.opacity(0.08), in: Capsule())
                     }
+                    NavigationLink { CourseView() } label: {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("DZIŚ")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(Color(hex: "16301C"))
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5)
+                                .background(Theme.ok, in: Capsule())
+                            Text(CourseGate.current().title)
+                                .font(.system(size: 32, weight: .bold))
+                                .foregroundStyle(.white)
+                            Text("\(CourseGate.current().chapter) · jedna lekcja: słowa, słuch, pisanie i mówienie.")
+                                .foregroundStyle(Theme.text2)
+                            Text("Rozpocznij lekcję")
+                                .font(.body.weight(.bold))
+                                .foregroundStyle(Theme.ink)
+                                .frame(maxWidth: .infinity, minHeight: 52)
+                                .background(Theme.ok, in: Capsule())
+                        }
+                        .padding(16)
+                        .background(Color(hex: "13241C"), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    LessonPath()
+                    VStack(spacing: 10) {
+                        homeLink("Mówienie", "Powiedz zdanie z lekcji", "mic.fill") { AITrainerView() }
+                        homeLink("Słuchanie", "Najpierw ucho, potem pytanie", "headphones") { ListenView() }
+                        homeLink("Słówka", "Powtórki i nowe słowa", "rectangle.stack") { WortHome() }
+                        homeLink("Postępy", "Co już piszesz i mówisz", "chart.bar") { StatsView() }
+                    }
                     VStack(alignment: .leading, spacing: 14) {
                         HStack {
                             Text("TWÓJ PLAN NA DZIŚ")
@@ -329,15 +359,20 @@ struct TodayView: View {
                     .padding(16)
                     .background(Color(hex: "13241C"), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                     .id(planTick)
-                    Text("Twój trening")
+                    Text("Reszta nauki")
                         .font(.title3.weight(.semibold))
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                        trainTile("Słuchanie", "Zrozum szybki niemiecki", "headphones", dayPlan.blocks.first { $0.kind == "listen" }?.minutes ?? 10) { ListenView() }
-                        trainTile("Rozmowa AI", "Rozmawiaj po niemiecku", "mic", dayPlan.blocks.first { $0.kind == "talk" || $0.kind == "speak" }?.minutes ?? 10) { TutorView() }
-                        trainTile("Czat Gemini", "Rozmowa bez limitu", "text.bubble", 0) { ChatView() }
-                        trainTile("Praca", "Szef i współpracownicy", "helmet", dayPlan.blocks.first { $0.kind == "scene" }?.minutes ?? 10) { WorkHubView() }
-                        trainTile("Codzienne życie", "Niemiecki poza pracą", "house", dayPlan.blocks.first { $0.kind == "text" }?.minutes ?? 8) { DailySituationsView() }
+                    NavigationLink { MoreTools() } label: {
+                        HStack {
+                            Text("Rozmowy, gramatyka, praca i testy")
+                                .font(.headline)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                        }
+                        .foregroundStyle(.white)
+                        .padding(16)
+                        .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                     }
+                    .buttonStyle(.plain)
                     Text("Szybko")
                         .font(.title3.weight(.semibold))
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
@@ -475,6 +510,26 @@ struct TodayView: View {
             Text(label).font(.caption).foregroundStyle(Theme.text2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func homeLink<Dest: View>(_ title: String, _ text: String, _ icon: String, @ViewBuilder dest: () -> Dest) -> some View {
+        NavigationLink { dest() } label: {
+            HStack(spacing: 12) {
+                Image(systemName: icon)
+                    .font(.title3)
+                    .foregroundStyle(Theme.ok)
+                    .frame(width: 36)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.headline).foregroundStyle(.white)
+                    Text(text).font(.subheadline).foregroundStyle(Theme.text2)
+                }
+                Spacer()
+                Image(systemName: "chevron.right").foregroundStyle(Theme.text2)
+            }
+            .padding(14)
+            .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        .buttonStyle(.plain)
     }
 
     private func trainTile<Dest: View>(_ title: String, _ text: String, _ icon: String, _ minutes: Int, @ViewBuilder dest: () -> Dest) -> some View {

@@ -108,12 +108,177 @@ private enum CourseBank {
             question: "Kiedy znowu możesz pracować?", options: ["Jutro", "Za miesiąc", "Wcale"], answer: 0,
             check: Beat(pl: "Muszę iść do lekarza.", de: "Ich muss zum Arzt gehen."),
             canSay: "Układasz muss i kann, a drugi czasownik zostawiasz na końcu."
+        ),
+        CourseLesson(
+            id: "pytania", title: "Pytania i odpowiedzi",
+            explain: "Pytanie z czasownikiem zaczyna się od czasownika: Wohnst du hier? Odpowiedź wraca do zwykłego szyku: Ich wohne hier.",
+            again: "Nie zaczynaj pytania od ich. Najpierw czasownik, potem du albo ich w odpowiedzi.",
+            words: [Beat(pl: "mieszkasz", de: "wohnst du"), Beat(pl: "mieszkam", de: "ich wohne"), Beat(pl: "tutaj", de: "hier"), Beat(pl: "jak się nazywasz", de: "wie heißt du"), Beat(pl: "gdzie", de: "wo")],
+            examples: [Beat(pl: "Gdzie mieszkasz?", de: "Wo wohnst du?"), Beat(pl: "Mieszkam tutaj.", de: "Ich wohne hier.")],
+            help: Beat(pl: "Gdzie mieszkasz?", de: "Wo wohnst du?"),
+            solo: Beat(pl: "Mieszkam tutaj.", de: "Ich wohne hier."),
+            listenDe: "Wo wohnst du? Ich wohne hier, neben der Arbeit.",
+            listenPl: "Pytają, gdzie mieszkasz. Tutaj, obok pracy.",
+            question: "Co odpowiadasz?", options: ["Mieszkam tutaj", "Jestem autobus", "Przerwa jest o szóstej"], answer: 0,
+            check: Beat(pl: "Jak się nazywasz?", de: "Wie heißt du?"),
+            canSay: "Zadajesz krótkie pytanie i odpowiadasz całym zdaniem."
+        ),
+        CourseLesson(
+            id: "perfekt", title: "Co już zrobiłem",
+            explain: "Perfekt: haben albo sein na drugim miejscu, imiesłów na końcu. Ich habe gearbeitet. Ich bin gekommen.",
+            again: "Nie ich gearbeitet habe. habe jest drugi, gearbeitet na końcu. Ruch z sein: ich bin gekommen.",
+            words: [Beat(pl: "pracowałem", de: "ich habe gearbeitet"), Beat(pl: "przyszedłem", de: "ich bin gekommen"), Beat(pl: "już", de: "schon"), Beat(pl: "wczoraj", de: "gestern"), Beat(pl: "skończyłem", de: "ich bin fertig")],
+            examples: [Beat(pl: "Wczoraj pracowałem.", de: "Gestern habe ich gearbeitet."), Beat(pl: "Już przyszedłem.", de: "Ich bin schon gekommen.")],
+            help: Beat(pl: "Wczoraj pracowałem.", de: "Gestern habe ich gearbeitet."),
+            solo: Beat(pl: "Już przyszedłem.", de: "Ich bin schon gekommen."),
+            listenDe: "Hast du gestern gearbeitet? Ja, ich habe gestern gearbeitet.",
+            listenPl: "Pytają, czy wczoraj pracowałeś. Tak, pracowałeś.",
+            question: "Kiedy pracowałeś?", options: ["Wczoraj", "Jutro", "Nigdy"], answer: 0,
+            check: Beat(pl: "Wczoraj pracowałem.", de: "Gestern habe ich gearbeitet."),
+            canSay: "Mówisz, co już zrobiłeś: habe i imiesłów na końcu."
+        ),
+        CourseLesson(
+            id: "przyimki", title: "Gdzie to jest",
+            explain: "auf der Baustelle, in der Pause, zum Chef. Przyimek stoi przy rzeczowniku, nie na końcu zdania.",
+            again: "Nie Baustelle auf. Najpierw auf, potem der Baustelle. Do szefa: zum Chef.",
+            words: [Beat(pl: "na budowie", de: "auf der Baustelle"), Beat(pl: "na przerwie", de: "in der Pause"), Beat(pl: "do szefa", de: "zum Chef"), Beat(pl: "w aucie", de: "im Auto"), Beat(pl: "obok rampy", de: "neben der Rampe")],
+            examples: [Beat(pl: "Jestem na budowie.", de: "Ich bin auf der Baustelle."), Beat(pl: "Idę do szefa.", de: "Ich gehe zum Chef.")],
+            help: Beat(pl: "Jestem na budowie.", de: "Ich bin auf der Baustelle."),
+            solo: Beat(pl: "Idę do szefa.", de: "Ich gehe zum Chef."),
+            listenDe: "Wo bist du? Ich bin auf der Baustelle, neben der Rampe.",
+            listenPl: "Pytają, gdzie jesteś. Na budowie, obok rampy.",
+            question: "Gdzie jesteś?", options: ["Na budowie", "U lekarza", "W pociągu"], answer: 0,
+            check: Beat(pl: "Jestem na budowie.", de: "Ich bin auf der Baustelle."),
+            canSay: "Mówisz, gdzie jesteś: na budowie, na przerwie, u szefa."
+        ),
+        CourseLesson(
+            id: "weil", title: "Dlaczego",
+            explain: "weil wysyła czasownik na koniec: Ich komme später, weil der Bus Verspätung hat.",
+            again: "Po weil nie der Bus hat. Czasownik hat idzie na koniec.",
+            words: [Beat(pl: "później", de: "später"), Beat(pl: "bo", de: "weil"), Beat(pl: "autobus ma opóźnienie", de: "der Bus Verspätung hat"), Beat(pl: "jestem chory", de: "ich krank bin"), Beat(pl: "przyjdę", de: "ich komme")],
+            examples: [Beat(pl: "Przyjdę później, bo autobus ma opóźnienie.", de: "Ich komme später, weil der Bus Verspätung hat.")],
+            help: Beat(pl: "Przyjdę później, bo autobus ma opóźnienie.", de: "Ich komme später, weil der Bus Verspätung hat."),
+            solo: Beat(pl: "Zostaję w domu, bo jestem chory.", de: "Ich bleibe zu Hause, weil ich krank bin."),
+            listenDe: "Warum kommst du später? Weil der Bus Verspätung hat.",
+            listenPl: "Pytają, czemu później. Bo autobus ma opóźnienie.",
+            question: "Dlaczego później?", options: ["Autobus ma opóźnienie", "Przerwa jest krótka", "Szef jest tutaj"], answer: 0,
+            check: Beat(pl: "Zostaję w domu, bo jestem chory.", de: "Ich bleibe zu Hause, weil ich krank bin."),
+            canSay: "Podajesz powód i czasownik po weil stoi na końcu."
+        ),
+        CourseLesson(
+            id: "sklep", title: "W sklepie",
+            explain: "Ich möchte to grzeczne „chcę”. Potem rzeczownik: ein Brot, eine Flasche Wasser. Proszę: bitte.",
+            again: "Nie ich will das. W sklepie: Ich möchte ein Brot, bitte.",
+            words: [Beat(pl: "chciałbym", de: "ich möchte"), Beat(pl: "chleb", de: "ein Brot"), Beat(pl: "woda", de: "eine Flasche Wasser"), Beat(pl: "proszę", de: "bitte"), Beat(pl: "ile kosztuje", de: "was kostet das")],
+            examples: [Beat(pl: "Chciałbym chleb, proszę.", de: "Ich möchte ein Brot, bitte."), Beat(pl: "Ile to kosztuje?", de: "Was kostet das?")],
+            help: Beat(pl: "Chciałbym chleb, proszę.", de: "Ich möchte ein Brot, bitte."),
+            solo: Beat(pl: "Ile to kosztuje?", de: "Was kostet das?"),
+            listenDe: "Was möchten Sie? Ich möchte ein Brot, bitte. Das kostet zwei Euro.",
+            listenPl: "Kasjer pyta, czego chcesz. Chleb. Kosztuje dwa euro.",
+            question: "Ile kosztuje chleb?", options: ["Dwa euro", "Dwadzieścia minut", "Jedno zwolnienie"], answer: 0,
+            check: Beat(pl: "Chciałbym chleb, proszę.", de: "Ich möchte ein Brot, bitte."),
+            canSay: "Zamawiasz w sklepie i pytasz o cenę."
+        ),
+        CourseLesson(
+            id: "polecenie", title: "Polecenie na budowie",
+            explain: "Polecenie jest krótkie: Räum die Palette weg. Pytasz, gdy nie wiesz: Wo soll die Palette hin?",
+            again: "Nie ich räume, gdy szef każe tobie. Powtórz polecenie albo zapytaj gdzie.",
+            words: [Beat(pl: "odsuń paletę", de: "räum die Palette weg"), Beat(pl: "gdzie ma stanąć", de: "wo soll die Palette hin"), Beat(pl: "ostrożnie", de: "vorsichtig"), Beat(pl: "kask", de: "der Helm"), Beat(pl: "załóż kask", de: "setz den Helm auf")],
+            examples: [Beat(pl: "Odsuń paletę.", de: "Räum die Palette weg."), Beat(pl: "Gdzie ma stanąć paleta?", de: "Wo soll die Palette hin?")],
+            help: Beat(pl: "Odsuń paletę.", de: "Räum die Palette weg."),
+            solo: Beat(pl: "Gdzie ma stanąć paleta?", de: "Wo soll die Palette hin?"),
+            listenDe: "Räum die Palette weg. Und setz den Helm auf.",
+            listenPl: "Masz odsunąć paletę i założyć kask.",
+            question: "Co masz zrobić?", options: ["Odsunąć paletę i założyć kask", "Iść do sklepu", "Kończyć zmianę"], answer: 0,
+            check: Beat(pl: "Gdzie ma stanąć paleta?", de: "Wo soll die Palette hin?"),
+            canSay: "Rozumiesz polecenie i pytasz, gdy miejsce nie jest jasne."
         )
     ]
 }
 
+enum CourseRule {
+    static func mastered(write: Bool, speak: Bool) -> Bool { write && speak }
+
+    static func unlocked(index: Int, previousDone: Bool) -> Bool {
+        index <= 0 || previousDone
+    }
+}
+
+enum CourseGate {
+    struct Stop: Identifiable {
+        let id: String
+        let title: String
+        let chapter: String
+        let symbol: String
+    }
+
+    static var stops: [Stop] {
+        CourseBank.all.map { Stop(id: $0.id, title: $0.title, chapter: chapter($0.id), symbol: symbol($0.id)) }
+    }
+
+    static func current() -> Stop {
+        stops.first { !mastered($0.id) } ?? stops[stops.count - 1]
+    }
+
+    static func mastered(_ id: String) -> Bool {
+        if list("coursePassed").contains(id) { return true }
+        return CourseRule.mastered(write: has("write", id), speak: has("speak", id))
+    }
+
+    static func has(_ skill: String, _ id: String) -> Bool {
+        list("courseSkill-\(skill)").contains(id)
+    }
+
+    static func mark(_ skill: String, _ id: String) {
+        let key = "courseSkill-\(skill)"
+        var rows = list(key)
+        if !rows.contains(id) {
+            rows.append(id)
+            UserDefaults.standard.set(rows, forKey: key)
+        }
+    }
+
+    static func brief() -> String {
+        let now = current()
+        let lesson = CourseBank.all.first { $0.id == now.id }
+        let words = lesson?.words.map { "\($0.de) = \($0.pl)" }.joined(separator: ", ") ?? ""
+        let hard = list("courseMiss").suffix(4).joined(separator: ", ")
+        return "Aktualna lekcja: \(now.title), \(now.chapter). Słówka: \(words). Zasada: \(lesson?.explain ?? ""). Trudne zdania: \(hard.isEmpty ? "brak" : hard)."
+    }
+
+    private static func list(_ key: String) -> [String] {
+        UserDefaults.standard.stringArray(forKey: key) ?? []
+    }
+
+    private static func chapter(_ id: String) -> String {
+        switch id {
+        case "perfekt", "przyimki", "weil", "sklep", "polecenie": return "A2"
+        default: return "A1"
+        }
+    }
+
+    private static func symbol(_ id: String) -> String {
+        switch id {
+        case "jestem": return "person.fill"
+        case "czas": return "clock.fill"
+        case "spoznienie": return "bus.fill"
+        case "rodzaj": return "textformat"
+        case "przypadek": return "arrow.left.arrow.right"
+        case "musze": return "bolt.fill"
+        case "pytania": return "questionmark.bubble"
+        case "perfekt": return "checkmark.circle"
+        case "przyimki": return "mappin"
+        case "weil": return "text.bubble"
+        case "sklep": return "bag"
+        default: return "hammer"
+        }
+    }
+}
+
 struct CourseView: View {
+    var startID: String? = nil
     @EnvironmentObject var store: LearningStore
+    @StateObject private var mic = Mic()
     @State private var index = 0
     @State private var step = 0
     @State private var typed = ""
@@ -129,15 +294,15 @@ struct CourseView: View {
     @FocusState private var writing: Bool
 
     private var lesson: CourseLesson { CourseBank.all[min(index, CourseBank.all.count - 1)] }
-    private var names: [String] { ["Wyjaśnienie", "Słowa", "Przykłady", "Z pomocą", "Sam", "Słuch", "Sprawdzenie", "Umiesz"] }
+    private var names: [String] { ["Wyjaśnienie", "Słowa", "Przykłady", "Z pomocą", "Pisanie", "Słuch", "Pisanie bez pomocy", "Mówienie", "Umiesz"] }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Text("Lekcja \(index + 1) z \(CourseBank.all.count) · \(names[min(step, 7)])")
+                Text("Lekcja \(index + 1) z \(CourseBank.all.count) · \(names[min(step, names.count - 1)])")
                     .font(.footnote)
                     .foregroundStyle(Theme.text2)
-                ProgressView(value: Double(step + 1), total: 8).tint(Theme.accent)
+                ProgressView(value: Double(step + 1), total: 9).tint(Theme.accent)
                 Text(lesson.title).font(.title2.bold())
                 content
             }
@@ -149,12 +314,19 @@ struct CourseView: View {
         .onAppear {
             passed = UserDefaults.standard.stringArray(forKey: "coursePassed") ?? []
             misses = UserDefaults.standard.stringArray(forKey: "courseMiss") ?? []
-            if let open = CourseBank.all.firstIndex(where: { !passed.contains($0.id) }) {
+            mic.arm("de-DE")
+            if let startID, let found = CourseBank.all.firstIndex(where: { $0.id == startID }) {
+                let previousDone = found == 0 || CourseGate.mastered(CourseBank.all[found - 1].id)
+                if CourseRule.unlocked(index: found, previousDone: previousDone) {
+                    index = found
+                    recallDone = found == 0 || CourseGate.mastered(CourseBank.all[found].id)
+                }
+            } else if let open = CourseBank.all.firstIndex(where: { !CourseGate.mastered($0.id) }) {
                 index = open
                 recallDone = open == 0
             }
         }
-        .onDisappear { Talk.stop() }
+        .onDisappear { Talk.stop(); mic.stop() }
     }
 
     @ViewBuilder private var content: some View {
@@ -169,6 +341,7 @@ struct CourseView: View {
             case 4: write(lesson.solo, next: 5)
             case 5: listen
             case 6: write(lesson.check, next: 7)
+            case 7: speak
             default: finish
             }
         }
@@ -262,6 +435,7 @@ struct CourseView: View {
             Button("Sprawdź układ") {
                 let said = built.joined(separator: " ")
                 if close(said, lesson.help.de) {
+                    CourseGate.mark("recog", lesson.id)
                     typed = ""
                     alt = false
                     note = ""
@@ -291,8 +465,7 @@ struct CourseView: View {
             Button("Sprawdź") {
                 if close(typed, beat.de) {
                     if next == 7 {
-                        if !passed.contains(lesson.id) { passed.append(lesson.id) }
-                        UserDefaults.standard.set(passed, forKey: "coursePassed")
+                        CourseGate.mark("write", lesson.id)
                         store.grade(word(beat), .easy, produced: true)
                     }
                     alt = false
@@ -304,6 +477,7 @@ struct CourseView: View {
                 } else {
                     alt = true
                     typed = ""
+                    store.noteSkill("sentence", ok: false)
                     keep(beat)
                 }
             }
@@ -331,21 +505,67 @@ struct CourseView: View {
                     Button(lesson.options[i]) {
                         guard picked == nil else { return }
                         picked = i
-                        if i != lesson.answer { keep(Beat(pl: lesson.question, de: lesson.options[lesson.answer])) }
+                        if i != lesson.answer {
+                            store.noteSkill("listen", ok: false)
+                            keep(Beat(pl: lesson.question, de: lesson.options[lesson.answer]))
+                        }
                     }
                     .frame(maxWidth: .infinity, minHeight: 48)
                     .foregroundStyle(.white)
                     .background(fill(i), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
                 if picked != nil {
-                    Button("Sprawdzenie bez podpowiedzi") {
+                    Button(picked == lesson.answer ? "Dalej, pisanie bez podpowiedzi" : "Najpierw poprawna odpowiedź") {
+                        guard picked == lesson.answer else { return }
+                        CourseGate.mark("listen", lesson.id)
+                        store.noteSkill("listen", ok: true)
                         typed = ""
                         alt = false
                         step = 6
                     }
                     .primaryButton()
+                    .disabled(picked != lesson.answer)
                 }
             }
+        }
+    }
+
+    private var speak: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Powiedz to zdanie. Samo kliknięcie nic nie zalicza.").font(.subheadline).foregroundStyle(Theme.text2)
+            Text(lesson.check.pl).font(.title3.bold())
+            Button { Talk.de(lesson.check.de, rate: 0.42) } label: { Label("Posłuchaj wzoru", systemImage: "speaker.wave.2.fill") }
+                .buttonStyle(.glass)
+            Button { mic.toggle() } label: { Label(mic.listening ? "Stop" : "Mówię", systemImage: "mic.fill") }
+                .buttonStyle(.glass)
+            if !mic.text.isEmpty { Text(mic.text).foregroundStyle(Theme.text2) }
+            if !mic.note.isEmpty { Text(mic.note).font(.footnote).foregroundStyle(Theme.text2) }
+            TextField("Albo wpisz to, co powiedziałeś", text: $typed, axis: .vertical)
+                .lineLimit(2...4)
+                .textFieldStyle(.roundedBorder)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+            Button("Sprawdź mówienie") {
+                let said = mic.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? typed : mic.text
+                if close(said, lesson.check.de) {
+                    CourseGate.mark("speak", lesson.id)
+                    store.noteSkill("speak", ok: true)
+                    if CourseGate.has("write", lesson.id), !passed.contains(lesson.id) {
+                        passed.append(lesson.id)
+                        UserDefaults.standard.set(passed, forKey: "coursePassed")
+                    }
+                    mic.stop()
+                    typed = ""
+                    step = 8
+                } else {
+                    store.noteSkill("speak", ok: false)
+                    alt = true
+                    keep(lesson.check)
+                }
+            }
+            .primaryButton()
+            .disabled(typed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && mic.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            if alt { Text(lesson.again).foregroundStyle(Theme.text2) }
         }
     }
 
@@ -354,7 +574,7 @@ struct CourseView: View {
             Text(lesson.canSay)
             Text(lesson.check.de).font(.title3.bold())
             Text(lesson.check.pl).foregroundStyle(Theme.text2)
-            Text("To zdanie wraca jutro, potem za 3, 7 i 14 dni. Samo rozpoznanie go nie zalicza.")
+            Text("Lekcja jest zaliczona, bo napisałeś i powiedziałeś zdanie. Rozpoznanie kafelka tego nie robi.")
                 .font(.footnote)
                 .foregroundStyle(Theme.text2)
             if !misses.isEmpty {

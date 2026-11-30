@@ -361,7 +361,9 @@ struct TrainerChat: View {
     private func prompt() -> String {
         """
         \(scene.who)
-        Uczeń jest Polakiem, poziom A1. Rozmawiaj tylko w tej scence. Nie zmieniaj miejsca.
+        Uczeń jest Polakiem. Aktualny poziom i lekcja: \(CourseGate.brief())
+        Zadaj jedno pytanie. Poczekaj na odpowiedź. Błąd popraw po polsku w linii PL i poproś, żeby powiedział zdanie jeszcze raz.
+        Rozmawiaj tylko w tej scence. Nie zmieniaj miejsca.
         Odpowiedz dokładnie w tym formacie, bez markdownu:
         DE: dwa krótkie zdania po niemiecku i jedno pytanie.
         PL: dokładne polskie tłumaczenie części DE.
