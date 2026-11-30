@@ -554,9 +554,9 @@ struct LessonDoneView: View {
                     else { Go.tab(5, scene: result.sourceID) }
                     dismiss()
                 }
-                .buttonStyle(.glass)
-                Button("Przećwicz nowe słówka") { Go.tab(13); dismiss() }.buttonStyle(.glass)
-                Button("Wróć do strony głównej") { Go.tab(0); dismiss() }.buttonStyle(.glass)
+                .buttonStyle(MatteGlassButton())
+                Button("Przećwicz nowe słówka") { Go.tab(13); dismiss() }.buttonStyle(MatteGlassButton())
+                Button("Wróć do strony głównej") { Go.tab(0); dismiss() }.buttonStyle(MatteGlassButton())
                 WeekSkills()
             }
             .padding(16)

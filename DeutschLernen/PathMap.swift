@@ -22,10 +22,10 @@ struct LessonPath: View {
                 Text("\(min(open, stops.count))/\(stops.count)")
                     .font(.subheadline.weight(.bold))
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(Color(hex: "10231A"))
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.accent, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(Theme.ok, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             ZStack {
                 Capsule()
                     .fill(Theme.track)

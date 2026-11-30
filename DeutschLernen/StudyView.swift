@@ -81,7 +81,7 @@ struct StudyView: View {
             Button("Do przypomnienia") { start(topic: "przypomnienie") }
                 .primaryButton()
             Button("Wybierz kategorie") { choosing = true }
-                .buttonStyle(.glass)
+                .buttonStyle(MatteGlassButton())
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
                 ForEach(chosen, id: \.self) { name in
                     Button(name) { start(topic: name) }
@@ -110,7 +110,7 @@ struct StudyView: View {
                 Label("Posłuchaj", systemImage: "speaker.wave.2.fill")
                     .frame(maxWidth: .infinity, minHeight: 48)
             }
-            .buttonStyle(.glass)
+            .buttonStyle(MatteGlassButton())
             Button("Schowaj i napisz kawałek") {
                 typed = ""
                 verdict = ""
@@ -165,7 +165,7 @@ struct StudyView: View {
             Button { Talk.de(sentence(word), rate: 0.42) } label: {
                 Label("Posłuchaj poprawnego", systemImage: "speaker.wave.2")
             }
-            .buttonStyle(.glass)
+            .buttonStyle(MatteGlassButton())
             Button(index + 1 >= queue.count ? "Zakończ" : "Następne") {
                 index += 1
                 phase = 0

@@ -41,9 +41,9 @@ struct ShadowView: View {
                     .foregroundStyle(Theme.text2)
                 HStack {
                     Button { Talk.de(line.de, rate: 0.36); played += 1 } label: { Label("Wolno", systemImage: "tortoise") }
-                        .buttonStyle(.glass)
+                        .buttonStyle(MatteGlassButton())
                     Button { Talk.de(line.de, rate: 0.48); played += 1 } label: { Label("Normalnie", systemImage: "speaker.wave.2") }
-                        .buttonStyle(.glass)
+                        .buttonStyle(MatteGlassButton())
                 }
                 if !parts.isEmpty {
                     SaidWords(parts: parts)
@@ -68,7 +68,7 @@ struct ShadowView: View {
                     played = 0
                     index = index + 1 >= lines.count ? 0 : index + 1
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(MatteGlassButton())
             }
             .padding(20)
         }
@@ -133,7 +133,7 @@ struct StreetView: View {
                 Text(line.pl).font(.title3.bold())
                 Text(line.de).font(.system(size: 28, weight: .bold, design: .rounded))
                 Button { Talk.de(line.de, rate: 0.46) } label: { Label("Tak to brzmi", systemImage: "speaker.wave.2") }
-                    .buttonStyle(.glass)
+                    .buttonStyle(MatteGlassButton())
                 Text("Schowaj z pamięci i napisz sam.")
                     .font(.footnote)
                     .foregroundStyle(Theme.text2)
@@ -158,7 +158,7 @@ struct StreetView: View {
                     typed = ""
                     note = ""
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(MatteGlassButton())
             }
             .padding(20)
         }
@@ -506,7 +506,7 @@ struct WorkHubView: View {
             Text(boss.title).font(.headline)
             Text("„\(boss.de)”").font(.title3.bold())
             Button { Talk.de(boss.de, rate: 0.46) } label: { Label("Odsłuchaj", systemImage: "speaker.wave.2") }
-                .buttonStyle(.glass)
+                .buttonStyle(MatteGlassButton())
             Text(boss.hint)
                 .foregroundStyle(Theme.text2)
             Text("Podpowiedź A1. Stuknij słowo, żeby wstawić je do odpowiedzi.")
@@ -534,7 +534,7 @@ struct WorkHubView: View {
                 Button("Dalej, polecenie") { step = 1; note = ""; typed = "" }.primaryButton()
             }
             Button("Inna sytuacja") { fresh(avoidSame: true) }
-                .buttonStyle(.glass)
+                .buttonStyle(MatteGlassButton())
         }
     }
 
@@ -601,7 +601,7 @@ struct WorkHubView: View {
                 .font(.footnote)
                 .foregroundStyle(Theme.text2)
             Button { Talk.de(safety.audio, rate: 0.48) } label: { Label("Posłuchaj", systemImage: "speaker.wave.2") }
-                .buttonStyle(.glass)
+                .buttonStyle(MatteGlassButton())
             Text(safety.ask).font(.headline)
             ForEach(safetyShown.indices, id: \.self) { i in
                 Button(safetyShown[i]) {
@@ -879,7 +879,7 @@ struct RescueView: View {
                 Text(line.pl).font(.title3.bold())
                 Text(line.de).font(.title2.bold())
                 Button { Talk.de(line.de, rate: 0.36) } label: { Label("Powoli", systemImage: "tortoise") }
-                    .buttonStyle(.glass)
+                    .buttonStyle(MatteGlassButton())
                 if !parts.isEmpty {
                     SaidWords(parts: parts)
                     Text(heard.isEmpty ? "" : "Usłyszałem: \(heard)").font(.footnote).foregroundStyle(Theme.text2)
@@ -898,17 +898,17 @@ struct RescueView: View {
                     parts = []
                     heard = ""
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(MatteGlassButton())
                 Divider().padding(.vertical, 6)
                 Text("Symulacja. Niemiec mówi szybko. Twoja robota to przerwać, nie zgadywać.")
                     .font(.headline)
                 Button { Talk.de("Die Lieferung kommt erst um zehn an Tor drei, nicht an Tor eins.", rate: 0.56); fastPlayed = true } label: {
                     Label("Szybkie zdanie", systemImage: "forward.fill")
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(MatteGlassButton())
                 if fastPlayed {
                     Button("Mówię, że nie rozumiem") { mic.toggle() }
-                        .buttonStyle(.glass)
+                        .buttonStyle(MatteGlassButton())
                     if rescued {
                         Text("Dobrze. Użyłeś zwrotu ratunkowego, zamiast udawać.").foregroundStyle(Theme.ok)
                     }

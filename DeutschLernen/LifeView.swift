@@ -65,7 +65,7 @@ private struct TopicPane: View {
                         Text(w.ex).font(.headline)
                         Text(w.exPl).font(.footnote).foregroundStyle(.secondary)
                         Button { Talk.de(w.ex) } label: { Image(systemName: "speaker.wave.2") }
-                            .buttonStyle(.glass)
+                            .buttonStyle(MatteGlassButton())
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(12)
@@ -127,8 +127,8 @@ private struct SOSPane: View {
                 .disabled(busy || need.trimmingCharacters(in: .whitespaces).count < 4)
                 if !reply.isEmpty {
                     Text(reply).padding(12).liquidGlass(radius: 18)
-                    Button("Odtwórz") { Talk.de(firstLine(reply)) }.buttonStyle(.glass)
-                    Button("Zapisz do powtórek") { saveLine() }.buttonStyle(.glass)
+                    Button("Odtwórz") { Talk.de(firstLine(reply)) }.buttonStyle(MatteGlassButton())
+                    Button("Zapisz do powtórek") { saveLine() }.buttonStyle(MatteGlassButton())
                 }
             }
             .padding()
@@ -184,7 +184,7 @@ private struct CorrectPane: View {
                     Button { mic.toggle() } label: {
                         Label(mic.listening ? "Stop" : "Mów", systemImage: mic.listening ? "stop.fill" : "mic.fill")
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(MatteGlassButton())
                     Button { Task { await fix() } } label: {
                         if busy { ProgressView() } else { Text("Popraw") }
                     }
@@ -195,8 +195,8 @@ private struct CorrectPane: View {
                 if !mic.note.isEmpty { Text(mic.note).font(.footnote) }
                 if !reply.isEmpty {
                     Text(reply).padding(12).liquidGlass(radius: 18)
-                    Button("Odtwórz poprawną") { Talk.de(line(reply, prefix: "POPRAWNIE:")) }.buttonStyle(.glass)
-                    Button("Zapisz poprawną") { saveFixed() }.buttonStyle(.glass)
+                    Button("Odtwórz poprawną") { Talk.de(line(reply, prefix: "POPRAWNIE:")) }.buttonStyle(MatteGlassButton())
+                    Button("Zapisz poprawną") { saveFixed() }.buttonStyle(MatteGlassButton())
                 }
             }
             .padding()
@@ -265,12 +265,12 @@ private struct BlocksPane: View {
                             Button("Powiedz") {
                                 Talk.de(b.left + (value.isEmpty ? b.sample : value) + b.right)
                             }
-                            .buttonStyle(.glass)
+                            .buttonStyle(MatteGlassButton())
                             Button("Zapisz") {
                                 let phrase = b.left + (value.isEmpty ? b.sample : value) + b.right
                                 _ = store.addWords([Word(de: phrase, pl: b.label, ex: phrase, exPl: b.label + ": " + (value.isEmpty ? b.sample : value), topic: "Klocki", level: "A2")])
                             }
-                            .buttonStyle(.glass)
+                            .buttonStyle(MatteGlassButton())
                         }
                     }
                     .padding(12)
@@ -303,7 +303,7 @@ private struct ShadowPane: View {
                     .liquidGlass(radius: 18)
                 Button("Odtwórz") { Talk.de(line) }.buttonStyle(MatteGlassButton()).tint(Ink.brass)
                 Button(mic.listening ? "Stop" : "Powtórz na głos") { mic.toggle() }
-                    .buttonStyle(.glass)
+                    .buttonStyle(MatteGlassButton())
                 if !mic.note.isEmpty { Text(mic.note).font(.footnote) }
                 if !heard.isEmpty {
                     FlowWords(parts: Heard.parts(target: line, heard: heard))

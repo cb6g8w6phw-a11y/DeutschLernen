@@ -17,7 +17,7 @@ struct TutorAvatar: View {
         }
         .frame(width: size, height: size)
         .clipShape(Circle())
-        .overlay(Circle().stroke(Theme.gradient, lineWidth: 2))
+        .overlay(Circle().stroke(Theme.ok, lineWidth: 2))
         .accessibilityLabel("Tutor")
     }
 }
@@ -75,10 +75,10 @@ struct ErrorRetry: View {
             Button(action: retry) {
                 Text("Spróbuj ponownie")
                     .font(.body.weight(.semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color(hex: "10231A"))
                     .frame(maxWidth: .infinity)
                     .frame(minHeight: 44)
-                    .background(Theme.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .background(Theme.ok, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             }
             .buttonStyle(.plain)
         }

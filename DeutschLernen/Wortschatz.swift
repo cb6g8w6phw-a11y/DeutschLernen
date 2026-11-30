@@ -345,7 +345,7 @@ struct WortHome: View {
                     Text("Dodaj swoje słówko z pracy")
                         .frame(maxWidth: .infinity, minHeight: 48)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(MatteGlassButton())
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Twoje słowa").font(.headline)
                     HStack {
@@ -426,7 +426,7 @@ struct WortCard: View {
                     .background(Theme.ok.opacity(0.18), in: Capsule())
                     .foregroundStyle(Theme.ok)
                 Button { Talk.de(card.de + ". " + card.ex) } label: { Label("Posłuchaj", systemImage: "speaker.wave.2") }
-                    .buttonStyle(.glass)
+                    .buttonStyle(MatteGlassButton())
             } else {
                 Text("Stuknij, żeby odsłonić").font(.caption).foregroundStyle(Theme.text2)
             }
@@ -515,7 +515,7 @@ struct WortSession: View {
                         } label: {
                             Label("Posłuchaj", systemImage: "speaker.wave.2")
                         }
-                        .buttonStyle(.glass)
+                        .buttonStyle(MatteGlassButton())
                         pickBlock(card)
                     case .hear:
                         Button {

@@ -420,16 +420,16 @@ struct CourseView: View {
                         note = ""
                     }
                     .font(.headline)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color(hex: "10231A"))
                     .frame(maxWidth: .infinity, minHeight: 44)
-                    .background(Theme.accent, in: Capsule())
+                    .background(Theme.ok, in: Capsule())
                 }
             }
             HStack {
                 Button("Cofnij") { if !built.isEmpty { built.removeLast(); note = "" } }
-                    .buttonStyle(.glass)
+                    .buttonStyle(MatteGlassButton())
                 Button("Od nowa") { built = []; note = "" }
-                    .buttonStyle(.glass)
+                    .buttonStyle(MatteGlassButton())
             }
             if !note.isEmpty { Text(note).font(.footnote).foregroundStyle(Theme.bad) }
             Button("Sprawdź układ") {
@@ -494,7 +494,7 @@ struct CourseView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Najpierw samo ucho.").font(.subheadline).foregroundStyle(Theme.text2)
             Button { Talk.de(lesson.listenDe, rate: 0.42) } label: { Label("Odtwórz", systemImage: "speaker.wave.2.fill") }
-                .buttonStyle(.glass)
+                .buttonStyle(MatteGlassButton())
             if !heard {
                 Button("Słyszałem") { heard = true }.primaryButton()
             } else {
@@ -661,7 +661,7 @@ private struct FlexibleChips: View {
             HStack {
                 ForEach(parts, id: \.self) { part in
                     Button(part) { tap(part) }
-                        .buttonStyle(.glass)
+                        .buttonStyle(MatteGlassButton())
                 }
             }
         }

@@ -553,6 +553,7 @@ struct NewsListView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
+                TutorSay(text: "Wybierz temat. W środku stukasz słowo i dodajesz je do nauki.")
                 Text(clock.caption)
                     .font(.subheadline)
                     .foregroundStyle(Theme.text2)
@@ -562,10 +563,10 @@ struct NewsListView: View {
                             Button { topic = name } label: {
                                 Text(name)
                                     .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(topic == name ? Theme.ink : Theme.text)
+                                    .foregroundStyle(topic == name ? Color(hex: "10231A") : Theme.text)
                                     .padding(.horizontal, 14)
                                     .frame(minHeight: 36)
-                                    .background(topic == name ? AnyShapeStyle(Theme.gradient) : AnyShapeStyle(Theme.card), in: Capsule())
+                                    .background(topic == name ? AnyShapeStyle(Theme.ok) : AnyShapeStyle(Theme.card2), in: Capsule())
                             }
                             .buttonStyle(.plain)
                         }
@@ -573,7 +574,7 @@ struct NewsListView: View {
                 }
                 if clock.loading, shown.isEmpty {
                     ProgressView("Pobieram wiadomości…")
-                        .tint(Theme.accent)
+                        .tint(Theme.ok)
                         .foregroundStyle(Theme.text2)
                         .frame(maxWidth: .infinity, minHeight: 120)
                 }
@@ -602,10 +603,10 @@ struct NewsListView: View {
                                 HStack {
                                     Text(item.category.uppercased())
                                         .font(.caption2.weight(.bold))
-                                        .foregroundStyle(Theme.accent)
+                                        .foregroundStyle(Theme.ok)
                                         .padding(.horizontal, 8)
                                         .padding(.vertical, 4)
-                                        .background(Theme.accent.opacity(0.18), in: Capsule())
+                                        .background(Theme.ok.opacity(0.18), in: Capsule())
                                     Spacer()
                                     Image(systemName: "chevron.right")
                                         .font(.caption.weight(.semibold))
@@ -637,7 +638,7 @@ struct NewsListView: View {
         }
         .navigationTitle("Wiadomości")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
+        .toolbarBackground(.hidden, for: .navigationBar)
         .containerBackground(for: .navigation) { NightGlow() }
         .refreshable { await clock.kick(force: true) }
     }
@@ -672,10 +673,10 @@ struct NewsArticleView: View {
                 }
                 Text(item.category.uppercased())
                     .font(.caption2.weight(.bold))
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.ok)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
-                    .background(Theme.accent.opacity(0.18), in: Capsule())
+                    .background(Theme.ok.opacity(0.18), in: Capsule())
                 Text(item.title)
                     .font(.title.bold())
                     .foregroundStyle(Theme.text)
@@ -685,7 +686,7 @@ struct NewsArticleView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     if loadingText, full.isEmpty {
                         ProgressView("Wybieram najważniejsze…")
-                            .tint(Theme.accent)
+                            .tint(Theme.ok)
                             .frame(maxWidth: .infinity, minHeight: 80)
                     }
                     ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
@@ -711,17 +712,17 @@ struct NewsArticleView: View {
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.ok)
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Po polsku")
                         .font(.headline)
                     if translating {
-                        ProgressView("Tłumaczę…").tint(Theme.accent)
+                        ProgressView("Tłumaczę…").tint(Theme.ok)
                     } else if !error.isEmpty {
                         Text(error).font(.footnote).foregroundStyle(Theme.bad)
                         Button("Tłumacz jeszcze raz") { Task { await translate() } }
                             .buttonStyle(.plain)
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(Theme.ok)
                     } else {
                         if !polishTitle.isEmpty {
                             Text(polishTitle).font(.headline).foregroundStyle(Theme.text)
@@ -751,7 +752,7 @@ struct NewsArticleView: View {
         }
         .navigationTitle("News")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
+        .toolbarBackground(.hidden, for: .navigationBar)
         .containerBackground(for: .navigation) { NightGlow() }
         .task { await open() }
         .sheet(item: pickedWord) { word in
@@ -826,9 +827,9 @@ struct NewsTalkView: View {
                             .foregroundStyle(Theme.text)
                             .padding(12)
                             .frame(maxWidth: .infinity, alignment: line.mine ? .trailing : .leading)
-                            .background(line.mine ? Theme.accent.opacity(0.35) : Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .background(line.mine ? Theme.ok.opacity(0.35) : Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     }
-                    if busy { ProgressView().tint(Theme.accent) }
+                    if busy { ProgressView().tint(Theme.ok) }
                 }
                 .padding(16)
                 .padding(.bottom, 80)
@@ -840,7 +841,7 @@ struct NewsTalkView: View {
                     .foregroundStyle(Theme.text)
                 Button("Wyślij") { Task { await send() } }
                     .disabled(busy || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.ok)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
@@ -900,7 +901,7 @@ private struct NewsWordSheet: View {
                 .font(.subheadline)
                 .foregroundStyle(Theme.text2)
             if busy {
-                ProgressView("Tłumaczę słówko…").tint(Theme.accent)
+                ProgressView("Tłumaczę słówko…").tint(Theme.ok)
             } else if !error.isEmpty {
                 Text(error).font(.footnote).foregroundStyle(Theme.bad)
             } else {
@@ -924,7 +925,7 @@ private struct NewsWordSheet: View {
                     .frame(maxWidth: .infinity, minHeight: 52)
             }
             .buttonStyle(.borderedProminent)
-            .tint(Theme.accent)
+            .tint(Theme.ok)
             .disabled(saved || busy)
             Button("Zamknij") { dismiss() }
                 .frame(maxWidth: .infinity, minHeight: 44)

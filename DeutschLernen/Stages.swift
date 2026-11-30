@@ -141,7 +141,7 @@ private struct DrillView: View {
                     Text(drill.de).font(.title3.bold())
                     Text(drill.pl).foregroundStyle(Theme.text2)
                     Button("Posłuchaj z tekstem") { Talk.de(drill.de, rate: 0.42) }
-                        .buttonStyle(.glass)
+                        .buttonStyle(MatteGlassButton())
                 }
             }
             .padding(20)
@@ -211,7 +211,7 @@ private struct DrillRun: View {
                         Text(drill.de).font(.title3.bold())
                         Text(drill.pl).foregroundStyle(Theme.text2)
                         Button("Posłuchaj z tekstem") { Talk.de(drill.de, rate: 0.42) }
-                            .buttonStyle(.glass)
+                            .buttonStyle(MatteGlassButton())
                         Button(cursor + 1 < order.count ? "Następny przykład" : "Od nowa, inna kolejność") {
                             if cursor + 1 < order.count {
                                 cursor += 1
@@ -283,7 +283,7 @@ struct PlacementView: View {
                         picked = nil
                         band = ""
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(MatteGlassButton())
                 } else if index < items.count {
                     Text("\(index + 1) z \(items.count)").font(.footnote).foregroundStyle(Theme.text2)
                     Text(items[index].ask).font(.title2.bold())

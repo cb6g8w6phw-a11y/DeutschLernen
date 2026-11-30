@@ -46,8 +46,7 @@ struct MerkeBox: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Theme.ok.opacity(0.45), lineWidth: 1))
+        .background(Theme.card2, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 }
 

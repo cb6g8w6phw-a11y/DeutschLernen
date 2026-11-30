@@ -85,8 +85,8 @@ struct TutorView: View {
                                     .font(.system(size: 16, weight: .semibold, design: .rounded))
                                     .padding(.horizontal, 16)
                                     .padding(.vertical, 10)
-                                    .background(Theme.accent, in: Capsule())
-                                    .foregroundStyle(.white)
+                                    .background(Theme.ok, in: Capsule())
+                                    .foregroundStyle(Color(hex: "10231A"))
                             }
                             .buttonStyle(.plain)
                             .frame(maxWidth: .infinity, alignment: .trailing)
@@ -443,7 +443,7 @@ struct TutorView: View {
                 .buttonStyle(MatteGlassButton())
                 .tint(Ink.brass)
             Button("Nie teraz") { mic.wantsPrompt = false }
-                .buttonStyle(.glass)
+                .buttonStyle(MatteGlassButton())
         }
         .padding(18)
         .liquidGlass(radius: 22)

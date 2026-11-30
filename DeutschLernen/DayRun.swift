@@ -105,7 +105,7 @@ struct DailyRunView: View {
                 Text(item.right).font(.title3.bold())
                 Text("Tak nie mów: \(item.wrong)").font(.footnote).foregroundStyle(Theme.text2)
                 Button { Talk.de(item.right, rate: 0.38) } label: { Label("Posłuchaj wolno", systemImage: "speaker.wave.1") }
-                    .buttonStyle(.glass)
+                    .buttonStyle(MatteGlassButton())
                 Button("Sprawdź bez podpowiedzi") { taught = true; picked = nil }
                     .primaryButton()
             } else {
@@ -142,7 +142,7 @@ struct DailyRunView: View {
             } else if picked == nil {
                 Text("Co usłyszałeś? Bez napisów.").font(.headline)
                 Button { Talk.de(line, rate: 0.56) } label: { Label("Jeszcze raz, szybko", systemImage: "speaker.wave.2") }
-                    .buttonStyle(.glass)
+                    .buttonStyle(MatteGlassButton())
                 ForEach(options.indices, id: \.self) { index in
                     Button(options[index]) {
                         picked = index
@@ -158,8 +158,8 @@ struct DailyRunView: View {
                 Text(line).font(.title3.bold())
                 Text(word.pl).foregroundStyle(Theme.text2)
                 if !note.isEmpty { Text(note).foregroundStyle(Theme.text2) }
-                Button { Talk.de(line, rate: 0.36) } label: { Label("Wolniej", systemImage: "tortoise") }.buttonStyle(.glass)
-                Button { Talk.de(line, rate: 0.52) } label: { Label("Naturalnie", systemImage: "hare") }.buttonStyle(.glass)
+                Button { Talk.de(line, rate: 0.36) } label: { Label("Wolniej", systemImage: "tortoise") }.buttonStyle(MatteGlassButton())
+                Button { Talk.de(line, rate: 0.52) } label: { Label("Naturalnie", systemImage: "hare") }.buttonStyle(MatteGlassButton())
                 Text("Napisz zdanie. Podpowiedź: \(line.split(separator: " ").first.map(String.init) ?? "")…")
                     .font(.footnote).foregroundStyle(Theme.text2)
                 field()

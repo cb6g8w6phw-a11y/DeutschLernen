@@ -191,12 +191,12 @@ struct SceneChatView: View {
                     Image(systemName: mic.listening ? "stop.fill" : "mic.fill")
                         .frame(width: 40, height: 40)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(MatteGlassButton())
                 Button { Task { await help() } } label: {
                     Image(systemName: "questionmark")
                         .frame(width: 40, height: 40)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(MatteGlassButton())
                 .disabled(loading)
                 Button { Task { await send() } } label: {
                     Image(systemName: "paperplane.fill")
@@ -219,7 +219,7 @@ struct SceneChatView: View {
                     .foregroundStyle(.secondary)
                     .padding(.horizontal)
                 Button("Wstaw to, co usłyszałem") { input = mic.text; mic.stop() }
-                    .buttonStyle(.glass)
+                    .buttonStyle(MatteGlassButton())
                     .padding(.bottom, 6)
             }
         }

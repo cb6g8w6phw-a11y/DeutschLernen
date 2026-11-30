@@ -147,8 +147,7 @@ private struct IdleGlass: ViewModifier {
     func body(content: Content) -> some View {
         if active {
             content
-                .glassEffect(.regular, in: Capsule())
-                .overlay(Capsule().stroke(Color.white.opacity(0.22), lineWidth: 1))
+                .background(Theme.card2, in: Capsule())
         } else {
             content
         }
@@ -280,7 +279,7 @@ struct SceneStudyView: View {
                 if !verdict.isEmpty { Text(verdict).foregroundStyle(Theme.text2) }
                 Text("Wzorzec: \(scene.replyDE)").font(.footnote).foregroundStyle(Theme.text2)
                 Button { GermanVoice.shared.speak(text: scene.replyDE) } label: { Label("Posłuchaj wzorca", systemImage: "speaker.wave.2") }
-                    .buttonStyle(.glass)
+                    .buttonStyle(MatteGlassButton())
             }
             .padding(16)
             .padding(.bottom, 24)
@@ -470,8 +469,7 @@ private struct IdleGlassRect: ViewModifier {
     func body(content: Content) -> some View {
         if active {
             content
-                .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color.white.opacity(0.18), lineWidth: 1))
+                .background(Theme.card2, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         } else {
             content
         }
@@ -516,8 +514,7 @@ struct LineWords: View {
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Theme.ok.opacity(0.55), lineWidth: 1))
+                .background(Theme.card2, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             }
         }
     }

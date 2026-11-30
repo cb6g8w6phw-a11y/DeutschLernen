@@ -56,7 +56,7 @@ struct WriteLearnView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.vertical, 4)
                         }
-                        .buttonStyle(.glass)
+                        .buttonStyle(MatteGlassButton())
                     }
                 }
             }
@@ -83,7 +83,7 @@ struct WriteLearnView: View {
         } else {
             Text(german).font(.title3.bold())
             Button { Talk.de(german, rate: 0.42) } label: { Label("Posłuchaj", systemImage: "speaker.wave.2") }
-                .buttonStyle(.glass)
+                .buttonStyle(MatteGlassButton())
             Button("Schowaj i napisz sam") {
                 hide = true
                 typed = ""

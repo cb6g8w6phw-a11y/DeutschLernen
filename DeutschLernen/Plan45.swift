@@ -267,7 +267,7 @@ struct Plan45View: View {
                             if done.contains(block.id) { done.remove(block.id) } else { done.insert(block.id) }
                             UserDefaults.standard.set(Array(done), forKey: key)
                         }
-                        .buttonStyle(.glass)
+                        .buttonStyle(MatteGlassButton())
                     }
                     .padding(14)
                     .themedCard(radius: 16)

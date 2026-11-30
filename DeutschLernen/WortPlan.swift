@@ -177,11 +177,11 @@ struct WortRun: View {
                 Label("Posłuchaj i wybierz znaczenie", systemImage: "speaker.wave.2")
                     .frame(maxWidth: .infinity, minHeight: 48)
             }
-            .buttonStyle(.glass)
+            .buttonStyle(MatteGlassButton())
         case 4:
             Text(prompt).font(.title3.bold())
             Button { Talk.de(card.ex.isEmpty ? card.de : card.ex) } label: { Label("Posłuchaj zdania", systemImage: "speaker.wave.2") }
-                .buttonStyle(.glass)
+                .buttonStyle(MatteGlassButton())
         case 5:
             Text(card.exPl.isEmpty ? card.pl : card.exPl).font(.title3.bold())
             Text("Które zdanie pasuje?").foregroundStyle(Theme.text2)
@@ -192,7 +192,7 @@ struct WortRun: View {
                 Text("Liczba mnoga: \(card.plural)").foregroundStyle(Theme.text2)
             }
             Button { Talk.de(card.de) } label: { Label("Posłuchaj", systemImage: "speaker.wave.2") }
-                .buttonStyle(.glass)
+                .buttonStyle(MatteGlassButton())
         }
     }
 

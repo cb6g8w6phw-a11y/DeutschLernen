@@ -124,8 +124,7 @@ struct AppDock: View {
         .padding(.top, 8)
         .padding(.bottom, 6)
         .padding(.horizontal, 4)
-        .background(Color.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).stroke(Color.white.opacity(0.14), lineWidth: 1))
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .padding(.horizontal, 16)
     }
 

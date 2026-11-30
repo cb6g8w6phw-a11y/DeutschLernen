@@ -52,7 +52,7 @@ struct ThinkView: View {
                 Label("Odtwórz", systemImage: "speaker.wave.2.fill")
                     .frame(maxWidth: .infinity, minHeight: 64)
             }
-            .buttonStyle(.glass)
+            .buttonStyle(MatteGlassButton())
             answerRow
             chipRow
             Spacer()
@@ -87,7 +87,7 @@ struct ThinkView: View {
             }
             ForEach(picked.indices, id: \.self) { i in
                 Button(picked[i]) { bank.append(picked.remove(at: i)) }
-                    .buttonStyle(.glass)
+                    .buttonStyle(MatteGlassButton())
             }
         }
         .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
@@ -261,7 +261,7 @@ struct PictureTalk: View {
                     fix = ""
                     deal()
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(MatteGlassButton())
             }
             .padding(20)
         }

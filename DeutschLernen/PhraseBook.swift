@@ -311,7 +311,7 @@ struct PhraseView: View {
                     Text("Słowo po słowie").font(.caption.weight(.semibold)).foregroundStyle(Theme.text2)
                     GlossRow(text: current.de)
                     Button { Talk.de(current.de, rate: 0.42) } label: { Label("Posłuchaj zwrotu", systemImage: "speaker.wave.2") }
-                        .buttonStyle(.glass)
+                        .buttonStyle(MatteGlassButton())
                     Button("Schowaj i ułóż zwrot") {
                         show = false
                         typed = ""
@@ -345,9 +345,9 @@ struct PhraseView: View {
                     Text("Szybki sprawdzian").font(.headline)
                     Text(links[0].0).font(.title3.bold())
                     Button(links[0].1) { quiz = true }
-                        .buttonStyle(.glass)
+                        .buttonStyle(MatteGlassButton())
                     Button(decoy) { quiz = false }
-                        .buttonStyle(.glass)
+                        .buttonStyle(MatteGlassButton())
                     if let quiz {
                         Text(quiz ? "Dobrze. \(links[0].0) = \(links[0].1)." : "Nie. \(links[0].0) znaczy: \(links[0].1).")
                             .foregroundStyle(quiz ? Theme.ok : Theme.bad)
@@ -358,7 +358,7 @@ struct PhraseView: View {
                     TextField("Po polsku", text: $ownPl)
                         .textFieldStyle(.roundedBorder)
                     Button("Zapisz zwrot") { saveOwn() }
-                        .buttonStyle(.glass)
+                        .buttonStyle(MatteGlassButton())
                         .disabled(ownDe.trimmingCharacters(in: .whitespaces).isEmpty || ownPl.trimmingCharacters(in: .whitespaces).isEmpty)
                     ForEach(own, id: \.self) { row in
                         let bits = row.split(separator: "|", maxSplits: 1).map(String.init)
@@ -663,7 +663,7 @@ struct ExamView: View {
             Text(title).font(.headline)
             if play {
                 Button { Talk.de(item.right, rate: 0.46) } label: { Label("Odtwórz dobre", systemImage: "speaker.wave.2.fill") }
-                    .buttonStyle(.glass)
+                    .buttonStyle(MatteGlassButton())
             }
             Button(item.wrong) { guard picked == nil else { return }; picked = 0 }
                 .frame(maxWidth: .infinity, minHeight: 52)

@@ -706,7 +706,7 @@ struct TodayView: View {
             .padding(.horizontal, 4)
             .padding(.vertical, 4)
         }
-        .buttonStyle(.glass)
+        .buttonStyle(MatteGlassButton())
     }
 
     private var skillPills: some View {
@@ -734,13 +734,13 @@ struct TodayView: View {
             }
             .foregroundStyle(Theme.text)
             ZStack(alignment: .leading) {
-                Capsule().fill(Color.white.opacity(0.16)).frame(width: 64, height: 4)
-                Capsule().fill(Theme.accent).frame(width: width, height: 4)
+                Capsule().fill(Theme.card2).frame(width: 64, height: 12)
+                Capsule().fill(Theme.ok).frame(width: width, height: 12)
             }
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .glassEffect(.regular, in: Capsule())
+        .background(Theme.card2, in: Capsule())
     }
 
     private var plan: some View {
@@ -860,10 +860,9 @@ struct ListenView: View {
                 } else if item == nil {
                     Text("Ładuję…").font(.title2.bold())
                 } else if let item {
-                    Text("Najpierw samo ucho. Tekst i pytanie dopiero po odtworzeniu.")
-                        .font(.subheadline)
-                        .foregroundStyle(Theme.text2)
-                    Text("\(index + 1) z \(deck.count) · trafione \(store.journal.listenOk) z \(store.journal.listenTries)")
+                    ThickBar(value: Double(index) / Double(max(deck.count, 1)))
+                    TutorSay(text: "Najpierw samo ucho. Pytanie wejdzie po odtworzeniu.")
+                    Text("\(index + 1) z \(deck.count)")
                         .font(.footnote)
                         .foregroundStyle(Theme.text2)
                     Picker("Tempo", selection: $speed) {
@@ -903,13 +902,12 @@ struct ListenView: View {
                     ForEach(item.options.indices, id: \.self) { i in
                         Button { choose(i, item) } label: {
                             Text(item.options[i])
-                                .font(.body.weight(.semibold))
-                                .foregroundStyle(.white)
+                                .font(.system(size: 18, weight: .bold, design: .rounded))
+                                .foregroundStyle(mark(i, item) ? Color(hex: "10231A") : Theme.text)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(.horizontal, 16)
-                                .frame(minHeight: 56)
-                                .background(fill(i, item), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.white.opacity(0.25), lineWidth: 1.5))
+                                .frame(minHeight: 60)
+                                .background(fill(i, item), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                         }
                         .buttonStyle(.plain)
                         .disabled(picked != nil && i != picked && i != item.answer)
@@ -928,7 +926,7 @@ struct ListenView: View {
                             Button { Talk.de(item.de, rate: speed, voice: voice.isEmpty ? nil : voice) } label: {
                                 Label("Posłuchaj jeszcze raz, już z tekstem", systemImage: "speaker.wave.2")
                             }
-                            .buttonStyle(.glass)
+                            .buttonStyle(MatteGlassButton())
                             Button {
                                 store.pinForReview(Word(
                                     de: item.de,
@@ -1030,10 +1028,15 @@ struct ListenView: View {
     }
 
     private func fill(_ i: Int, _ item: CoachData.ListenQ) -> Color {
-        guard let picked else { return Color.white.opacity(0.08) }
-        if i == item.answer { return Theme.ok.opacity(0.85) }
-        if i == picked { return Theme.bad.opacity(0.85) }
-        return Color.white.opacity(0.05)
+        guard let picked else { return Theme.card2 }
+        if i == item.answer { return Theme.ok }
+        if i == picked { return Theme.bad }
+        return Theme.card2
+    }
+
+    private func mark(_ i: Int, _ item: CoachData.ListenQ) -> Bool {
+        guard let picked else { return false }
+        return i == item.answer || i == picked
     }
 }
 
@@ -1064,7 +1067,7 @@ struct PronounceView: View {
             Button { Talk.de(item.de, rate: 0.42) } label: {
                 Label("Posłuchaj", systemImage: "speaker.wave.2")
             }
-            .buttonStyle(.glass)
+            .buttonStyle(MatteGlassButton())
             if !parts.isEmpty {
                 SaidWords(parts: parts)
                 let bad = parts.filter { !$0.ok }.map(\.word)
@@ -1100,7 +1103,7 @@ struct PronounceView: View {
                     }
                     showSpeak(listening: false)
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(MatteGlassButton())
             }
             Text("Zielone słowo było słyszalne. Czerwone popraw jeszcze raz, zwłaszcza końcówkę.")
                 .font(.footnote).foregroundStyle(.secondary)
@@ -1239,17 +1242,17 @@ struct SentenceView: View {
                     Text(verdict).font(.body)
                     Text("Naturalnie: \(item.de)").font(.headline)
                     Button { Talk.de(item.de) } label: { Label("Posłuchaj", systemImage: "speaker.wave.2") }
-                        .buttonStyle(.glass)
+                        .buttonStyle(MatteGlassButton())
                 }
                 Button(loading ? "Czekam…" : "Oceń przez AI") { Task { await ask() } }
-                    .buttonStyle(.glass)
+                    .buttonStyle(MatteGlassButton())
                     .disabled(loading || typed.trimmingCharacters(in: .whitespaces).isEmpty)
                 Button("Następne zdanie") {
                     index += 1
                     typed = ""
                     verdict = ""
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(MatteGlassButton())
             }
             .padding()
         }

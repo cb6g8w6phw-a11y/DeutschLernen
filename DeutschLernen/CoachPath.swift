@@ -96,12 +96,12 @@ struct SpeakCoach: View {
                         Label("Posłuchaj", systemImage: "speaker.wave.2")
                             .frame(maxWidth: .infinity, minHeight: 48)
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(MatteGlassButton())
                     Button { mic.toggle() } label: {
                         Label(mic.listening ? "Stop" : "Mówię", systemImage: "mic.fill")
                             .frame(maxWidth: .infinity, minHeight: 48)
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(MatteGlassButton())
                     if !mic.text.isEmpty { Text(mic.text).foregroundStyle(Theme.text2) }
                     if !note.isEmpty { Text(note).font(.headline) }
                     if revealed || !missing.isEmpty {
@@ -235,7 +235,7 @@ struct ClozeListen: View {
                         Label(picked == nil ? "Posłuchaj bez tekstu" : "Odtwórz jeszcze raz", systemImage: "speaker.wave.2")
                             .frame(maxWidth: .infinity, minHeight: 48)
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(MatteGlassButton())
                     Text(shown).font(.title3.bold())
                     ForEach(choices, id: \.self) { choice in
                         Button(choice) { choose(card, choice) }
@@ -332,7 +332,7 @@ struct WeakDrill: View {
                         Text("Liczba mnoga: \(card.plural)").foregroundStyle(Theme.text2)
                     }
                     Button { Talk.de(card.de) } label: { Label("Posłuchaj", systemImage: "speaker.wave.2") }
-                        .buttonStyle(.glass)
+                        .buttonStyle(MatteGlassButton())
                     ForEach(choices, id: \.self) { choice in
                         Button(choice) { mark(card, choice) }
                             .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)

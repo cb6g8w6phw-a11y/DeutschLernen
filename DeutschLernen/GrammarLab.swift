@@ -200,7 +200,7 @@ struct GrammarLessonView: View {
                 Text("\(item.de) — \(item.pl)").font(.subheadline)
             }
             Button { GermanVoice.shared.speak(text: lesson.pattern) } label: { Label("Posłuchaj wzorca", systemImage: "speaker.wave.2") }
-                .buttonStyle(.glass)
+                .buttonStyle(MatteGlassButton())
             Button("Ćwiczę") { step = 1 }.primaryButton()
         }
     }
@@ -251,16 +251,16 @@ struct GrammarLessonView: View {
             let pool = (lesson.order + [lesson.extra]).filter { word in built.filter { $0 == word }.count < (lesson.order + [lesson.extra]).filter { $0 == word }.count }
             ForEach(Array(pool.enumerated()), id: \.offset) { _, word in
                 Button(word) { built.append(word) }
-                    .buttonStyle(.glass)
+                    .buttonStyle(MatteGlassButton())
             }
             HStack {
                 Button("Cofnij") {
                     if !built.isEmpty { built.removeLast() }
                     note = ""
                 }
-                .buttonStyle(.glass)
+                .buttonStyle(MatteGlassButton())
                 Button("Od nowa") { built = []; note = "" }
-                    .buttonStyle(.glass)
+                    .buttonStyle(MatteGlassButton())
             }
             Button("Sprawdź szyk") {
                 if built == lesson.order {
@@ -336,7 +336,7 @@ struct GrammarLessonView: View {
                     note = "W zdaniu mają być: \(lesson.must.joined(separator: ", "))."
                 }
             }
-            .buttonStyle(.glass)
+            .buttonStyle(MatteGlassButton())
             if !note.isEmpty { MerkeBox(text: note) }
         }
     }

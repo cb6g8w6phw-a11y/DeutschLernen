@@ -102,7 +102,7 @@ struct PracticeView: View {
                                 .padding(.horizontal, 14)
                                 .frame(minHeight: 36)
                         }
-                        .buttonStyle(.glass)
+                        .buttonStyle(MatteGlassButton())
                         Button { streak = true } label: { streakPill }
                             .buttonStyle(.plain)
                     }
@@ -137,7 +137,7 @@ struct PracticeView: View {
                         .padding(.horizontal, 4)
                         .padding(.vertical, 6)
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(MatteGlassButton())
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 8)
@@ -183,7 +183,7 @@ struct PracticeView: View {
             .frame(maxWidth: .infinity, minHeight: wide ? 44 : 64, alignment: .leading)
             .padding(.horizontal, 4)
         }
-        .buttonStyle(.glass)
+        .buttonStyle(MatteGlassButton())
     }
 }
 
@@ -401,21 +401,18 @@ struct MoreTools: View {
                 }
                 .padding(.vertical, 6)
             }
-            .listRowBackground(Color.white.opacity(0.05))
+        .listRowBackground(Theme.card)
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .top, spacing: 0) {
-            Text("Wszystkie narzędzia do nauki niemieckiego w jednym miejscu.")
-                .font(.subheadline)
-                .foregroundStyle(Theme.text2)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 20)
+            TutorSay(text: "Wybierz jedną rzecz. Reszta zostaje tutaj, nie na starcie.")
+                .padding(.horizontal, 16)
                 .padding(.bottom, 8)
         }
-        .containerBackground(for: .navigation) { Color.black }
+        .containerBackground(for: .navigation) { NightGlow() }
     }
 }
 
@@ -436,13 +433,13 @@ private struct HubList: View {
                 }
                 .padding(.vertical, 4)
             }
-            .listRowBackground(Color.white.opacity(0.05))
+        .listRowBackground(Theme.card)
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
-        .containerBackground(for: .navigation) { Color.black }
+        .containerBackground(for: .navigation) { NightGlow() }
     }
 }
 
@@ -521,6 +518,7 @@ struct ProfileView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
+                    TutorSay(text: "Tu jest twój plan, seria i tutor.")
                     NavigationLink {
                         PlanView()
                     } label: {

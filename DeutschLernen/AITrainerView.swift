@@ -99,7 +99,8 @@ struct AITrainerView: View {
                         .foregroundStyle(Theme.text2)
                     Text("Życie w Niemczech")
                         .font(.system(size: 34, weight: .bold, design: .rounded))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Theme.text)
+                    TutorSay(text: "Jedna sytuacja na raz. Odpowiadasz, ja poprawiam po polsku.")
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
                             ForEach(TrainScene.filters, id: \.self) { name in
@@ -107,8 +108,8 @@ struct AITrainerView: View {
                                     .font(.subheadline.weight(.semibold))
                                     .padding(.horizontal, 14)
                                     .frame(minHeight: 36)
-                                    .background(filter == name ? Theme.ok : Color.white.opacity(0.08), in: Capsule())
-                                    .foregroundStyle(filter == name ? Color.black : Color.white)
+                                    .background(filter == name ? Theme.ok : Theme.card2, in: Capsule())
+                                    .foregroundStyle(filter == name ? Color(hex: "10231A") : Theme.text)
                             }
                         }
                     }
@@ -125,12 +126,12 @@ struct AITrainerView: View {
                             }
                         }
                     }
-                    .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .background(Theme.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 }
                 .padding(16)
                 .padding(.bottom, 28)
             }
-            .background(Color.black)
+            .background(NightGlow())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(.hidden, for: .navigationBar)
         }
@@ -146,7 +147,7 @@ struct AITrainerView: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(item.title)
                     .font(.body.weight(.semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Theme.text)
                     .multilineTextAlignment(.leading)
                 Text("\(item.group) · \(item.level) · \(item.minutes) min")
                     .font(.subheadline)

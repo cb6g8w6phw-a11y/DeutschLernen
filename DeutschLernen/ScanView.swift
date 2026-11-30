@@ -23,11 +23,11 @@ struct ScanView: View {
                         PhotosPicker(selection: $photo, matching: .images) {
                             Label("Z galerii", systemImage: "photo")
                         }
-                        .buttonStyle(.glass)
+                        .buttonStyle(MatteGlassButton())
                         Button { showCamera = true } label: {
                             Label("Aparat", systemImage: "camera")
                         }
-                        .buttonStyle(.glass)
+                        .buttonStyle(MatteGlassButton())
                     }
                     if let image {
                         Image(uiImage: image)
