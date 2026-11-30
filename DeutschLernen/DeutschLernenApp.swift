@@ -44,7 +44,7 @@ struct RootView: View {
                 case 11: ProfileView()
                 case 12: NavigationStack { TextLibraryView() }
                 case 13: NavigationStack { WortHome() }
-                default: TodayView()
+                default: SpHome()
                 }
             }
             .padding(.bottom, dockHidden ? 0 : dockHeight)
