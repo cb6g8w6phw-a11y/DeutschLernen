@@ -366,7 +366,7 @@ struct WortHome: View {
         }
         .navigationTitle("Słówka")
         .screenChrome()
-        .containerBackground(for: .navigation) { Color.black }
+        .containerBackground(for: .navigation) { NightGlow() }
         .onAppear {
             if daily > 20 { daily = 20 }
             if daily < 8 { daily = 8 }
@@ -544,7 +544,7 @@ struct WortSession: View {
             .padding(20)
         }
         .navigationTitle(title)
-        .containerBackground(for: .navigation) { Color.black }
+        .containerBackground(for: .navigation) { NightGlow() }
         .onAppear(perform: load)
         .onDisappear { Talk.stop() }
     }
@@ -707,7 +707,7 @@ struct WortSetup: View {
             .padding(20)
         }
         .navigationTitle("Sposób nauki")
-        .containerBackground(for: .navigation) { Color.black }
+        .containerBackground(for: .navigation) { NightGlow() }
     }
 
     private func methodRow(_ id: String, _ title: String, _ text: String) -> some View {
@@ -977,7 +977,7 @@ struct WortAdd: View {
             .padding(20)
         }
         .navigationTitle("Własne słówko")
-        .containerBackground(for: .navigation) { Color.black }
+        .containerBackground(for: .navigation) { NightGlow() }
     }
 
     private func field(_ title: String, _ text: Binding<String>) -> some View {

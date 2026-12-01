@@ -47,7 +47,7 @@ struct QuizView: View {
         .padding(.horizontal, 20)
         .navigationTitle("Nauka")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
+        .toolbarBackground(.hidden, for: .navigationBar)
         .containerBackground(for: .navigation) { NightGlow() }
         .onDisappear {
             mic.stop()

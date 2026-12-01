@@ -199,7 +199,7 @@ struct CaptureView: View {
         }
         .navigationTitle("Z życia")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
+        .toolbarBackground(.hidden, for: .navigationBar)
         .containerBackground(for: .navigation) { NightGlow() }
         .scrollDismissesKeyboard(.interactively)
         .micPrompt(mic)

@@ -921,11 +921,9 @@ private struct NewsWordSheet: View {
                 saved = true
                 Haptic.good()
             } label: {
-                Text(saved ? "Dodane do nauki" : "Dodaj do nauki")
-                    .frame(maxWidth: .infinity, minHeight: 52)
+                Text(saved ? "Dodane do nauki" : "Dodaj do nauki").primaryButton()
             }
-            .buttonStyle(.borderedProminent)
-            .tint(Theme.ok)
+            .buttonStyle(.plain)
             .disabled(saved || busy)
             Button("Zamknij") { dismiss() }
                 .frame(maxWidth: .infinity, minHeight: 44)

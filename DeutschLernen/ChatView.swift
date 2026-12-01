@@ -106,7 +106,7 @@ struct ChatView: View {
         }
         .navigationTitle("Czat Gemini")
         .screenChrome()
-        .containerBackground(for: .navigation) { Color.black }
+        .containerBackground(for: .navigation) { NightGlow() }
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Button("Wróć") { dismiss() }

@@ -535,9 +535,9 @@ struct CourseView: View {
             Text("Powiedz to zdanie. Samo kliknięcie nic nie zalicza.").font(.subheadline).foregroundStyle(Theme.text2)
             Text(lesson.check.pl).font(.title3.bold())
             Button { Talk.de(lesson.check.de, rate: 0.42) } label: { Label("Posłuchaj wzoru", systemImage: "speaker.wave.2.fill") }
-                .buttonStyle(.glass)
+                .buttonStyle(MatteGlassButton())
             Button { mic.toggle() } label: { Label(mic.listening ? "Stop" : "Mówię", systemImage: "mic.fill") }
-                .buttonStyle(.glass)
+                .buttonStyle(MatteGlassButton())
             if !mic.text.isEmpty { Text(mic.text).foregroundStyle(Theme.text2) }
             if !mic.note.isEmpty { Text(mic.note).font(.footnote).foregroundStyle(Theme.text2) }
             TextField("Albo wpisz to, co powiedziałeś", text: $typed, axis: .vertical)

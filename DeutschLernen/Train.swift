@@ -419,7 +419,7 @@ struct TodayView: View {
             }
             .navigationTitle("Start")
             .screenChrome()
-            .containerBackground(for: .navigation) { Color.black }
+            .containerBackground(for: .navigation) { NightGlow() }
             .onAppear {
                 if ![10, 20, 30, 60].contains(dailyMinutes) { dailyMinutes = 30 }
                 DayPlan.ensure(store)
@@ -581,8 +581,7 @@ struct TodayView: View {
             }
             .frame(maxWidth: .infinity, minHeight: 108, alignment: .topLeading)
             .padding(14)
-            .background(Color(white: 0.11), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Color.white.opacity(0.08), lineWidth: 1))
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
         .buttonStyle(.plain)
     }
@@ -594,7 +593,7 @@ struct TodayView: View {
                     .font(.body.weight(.semibold))
                     .foregroundStyle(Theme.text)
                     .frame(width: 42, height: 42)
-                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .background(Theme.card2, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.headline).foregroundStyle(Theme.text)
                     Text(text).font(.subheadline).foregroundStyle(Theme.text2)
@@ -602,8 +601,7 @@ struct TodayView: View {
                 Spacer()
             }
             .padding(12)
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.white.opacity(0.12), lineWidth: 1))
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
         .buttonStyle(.plain)
     }
@@ -883,11 +881,7 @@ struct ListenView: View {
                         Talk.de(item.de, rate: speed, voice: voice.isEmpty ? nil : voice)
                     } label: {
                         Label(heardOnce ? "Odtwórz jeszcze raz" : "Odtwórz bez napisów", systemImage: "speaker.wave.2.fill")
-                            .font(.body.weight(.semibold))
-                            .frame(maxWidth: .infinity)
-                            .frame(minHeight: 52)
-                            .background(Theme.ok, in: Capsule())
-                            .foregroundStyle(Theme.ink)
+                            .primaryButton()
                     }
                     .buttonStyle(.plain)
                     if !heardOnce {

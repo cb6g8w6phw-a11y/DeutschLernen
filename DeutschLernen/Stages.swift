@@ -79,7 +79,7 @@ struct WorkCourseView: View {
             }
         }
         .navigationTitle("Kurs w pracy")
-        .containerBackground(for: .navigation) { Color.black }
+        .containerBackground(for: .navigation) { NightGlow() }
     }
 }
 
@@ -98,7 +98,7 @@ struct DailySituationsView: View {
             }
         }
         .navigationTitle("Codzienne życie")
-        .containerBackground(for: .navigation) { Color.black }
+        .containerBackground(for: .navigation) { NightGlow() }
     }
 }
 
@@ -147,7 +147,7 @@ private struct DrillView: View {
             .padding(20)
         }
         .navigationTitle(drill.title)
-        .containerBackground(for: .navigation) { Color.black }
+        .containerBackground(for: .navigation) { NightGlow() }
         .onAppear { if shown.isEmpty { shown = drill.options.shuffled() } }
         .onDisappear { Talk.stop() }
     }
@@ -228,7 +228,7 @@ private struct DrillRun: View {
             .padding(20)
         }
         .navigationTitle(title)
-        .containerBackground(for: .navigation) { Color.black }
+        .containerBackground(for: .navigation) { NightGlow() }
         .onAppear {
             if order.isEmpty {
                 order = Array(drills.indices).shuffled()
@@ -317,7 +317,7 @@ struct PlacementView: View {
             .padding(20)
         }
         .navigationTitle("Test na start")
-        .containerBackground(for: .navigation) { Color.black }
+        .containerBackground(for: .navigation) { NightGlow() }
     }
 
     private func tone(_ i: Int) -> Color {

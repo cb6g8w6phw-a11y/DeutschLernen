@@ -247,7 +247,7 @@ struct SiteCourseView: View {
             }
         }
         .navigationTitle("Dialogi z budowy")
-        .containerBackground(for: .navigation) { Color.black }
+        .containerBackground(for: .navigation) { NightGlow() }
     }
 }
 
@@ -258,7 +258,7 @@ struct SiteTopicView: View {
             NavigationLink(line.pl) { SitePlay(line: line) }
         }
         .navigationTitle(topic)
-        .containerBackground(for: .navigation) { Color.black }
+        .containerBackground(for: .navigation) { NightGlow() }
     }
 }
 
@@ -307,7 +307,7 @@ struct SitePlay: View {
             .padding(20)
         }
         .navigationTitle("Dialog")
-        .containerBackground(for: .navigation) { Color.black }
+        .containerBackground(for: .navigation) { NightGlow() }
         .onDisappear { Talk.stop() }
     }
     private func fill(_ i: Int) -> Color {

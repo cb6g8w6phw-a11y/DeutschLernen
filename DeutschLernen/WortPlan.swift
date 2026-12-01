@@ -73,7 +73,7 @@ struct WortPlan: View {
             .padding(20)
         }
         .navigationTitle("Nauka słówek")
-        .containerBackground(for: .navigation) { Color.black }
+        .containerBackground(for: .navigation) { NightGlow() }
     }
 
     private func chip(_ title: String, on: Bool, tap: @escaping () -> Void) -> some View {
@@ -139,7 +139,7 @@ struct WortRun: View {
             .padding(20)
         }
         .navigationTitle(modeTitle)
-        .containerBackground(for: .navigation) { Color.black }
+        .containerBackground(for: .navigation) { NightGlow() }
         .onAppear(perform: load)
         .onDisappear { Talk.stop() }
     }

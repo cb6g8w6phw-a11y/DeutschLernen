@@ -276,7 +276,7 @@ struct Plan45View: View {
             .padding(20)
         }
         .navigationTitle("Dzisiejsza nauka")
-        .containerBackground(for: .navigation) { Color.black }
+        .containerBackground(for: .navigation) { NightGlow() }
         .onAppear { done = Set(UserDefaults.standard.stringArray(forKey: key) ?? []) }
     }
 }

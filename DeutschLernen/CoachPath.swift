@@ -134,7 +134,7 @@ struct SpeakCoach: View {
             .padding(20)
         }
         .navigationTitle("Mówienie")
-        .containerBackground(for: .navigation) { Color.black }
+        .containerBackground(for: .navigation) { NightGlow() }
         .onAppear {
             mic.arm("de-DE")
             guard deck.isEmpty else { return }
@@ -258,7 +258,7 @@ struct ClozeListen: View {
             .padding(20)
         }
         .navigationTitle("Luki ze słuchu")
-        .containerBackground(for: .navigation) { Color.black }
+        .containerBackground(for: .navigation) { NightGlow() }
         .onAppear(perform: load)
         .onDisappear { Talk.stop() }
     }
@@ -353,7 +353,7 @@ struct WeakDrill: View {
             .padding(20)
         }
         .navigationTitle("Trudne")
-        .containerBackground(for: .navigation) { Color.black }
+        .containerBackground(for: .navigation) { NightGlow() }
         .onAppear(perform: load)
         .onDisappear { Talk.stop() }
     }

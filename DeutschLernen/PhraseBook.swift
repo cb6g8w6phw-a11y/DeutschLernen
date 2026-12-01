@@ -481,8 +481,7 @@ struct GlossRow: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(10)
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color.white.opacity(0.12), lineWidth: 1))
+                .background(Theme.card2, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
         }
     }
