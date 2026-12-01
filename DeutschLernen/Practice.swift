@@ -386,32 +386,41 @@ struct MoreTools: View {
     }
 
     var body: some View {
-        List(tools) { tool in
-            NavigationLink { tool.screen } label: {
-                HStack(spacing: 14) {
-                    Image(systemName: tool.icon)
-                        .font(.system(size: 18, weight: .medium))
-                        .foregroundStyle(Theme.ok)
-                        .frame(width: 42, height: 42)
-                        .background(Theme.ok.opacity(0.16), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(tool.title).font(.body.weight(.semibold)).foregroundStyle(.white)
-                        Text(tool.detail).font(.caption).foregroundStyle(Theme.text2)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                TutorSay(text: "Wybierz jedną rzecz. Reszta zostaje tutaj, nie na starcie.")
+                ForEach(tools) { tool in
+                    NavigationLink { tool.screen } label: {
+                        HStack(spacing: 14) {
+                            Image(systemName: tool.icon)
+                                .font(.system(size: 18, weight: .semibold))
+                                .foregroundStyle(Theme.ok)
+                                .frame(width: 44, height: 44)
+                                .background(Theme.ok.opacity(0.16), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(tool.title)
+                                    .font(.system(size: 17, weight: .semibold))
+                                    .foregroundStyle(Theme.text)
+                                Text(tool.detail)
+                                    .font(.system(size: 14))
+                                    .foregroundStyle(Theme.text2)
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right").foregroundStyle(Theme.text2)
+                        }
+                        .padding(16)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                     }
+                    .buttonStyle(.plain)
                 }
-                .padding(.vertical, 6)
             }
-        .listRowBackground(Theme.card)
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
+            .padding(.bottom, 24)
         }
-        .listStyle(.insetGrouped)
-        .scrollContentBackground(.hidden)
         .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
-        .safeAreaInset(edge: .top, spacing: 0) {
-            TutorSay(text: "Wybierz jedną rzecz. Reszta zostaje tutaj, nie na starcie.")
-                .padding(.horizontal, 16)
-                .padding(.bottom, 8)
-        }
+        .screenChrome()
         .containerBackground(for: .navigation) { NightGlow() }
     }
 }
@@ -421,24 +430,35 @@ private struct HubList: View {
     let items: [HubItem]
 
     var body: some View {
-        List(items) { item in
-            NavigationLink { item.screen } label: {
-                HStack(spacing: 14) {
-                    Image(systemName: item.icon)
-                        .font(.system(size: 17, weight: .medium))
-                        .foregroundStyle(Theme.ok)
-                        .frame(width: 36, height: 36)
-                        .background(Theme.ok.opacity(0.16), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    Text(item.title).font(.body.weight(.semibold)).foregroundStyle(.white)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                ForEach(items) { item in
+                    NavigationLink { item.screen } label: {
+                        HStack(spacing: 14) {
+                            Image(systemName: item.icon)
+                                .font(.system(size: 17, weight: .semibold))
+                                .foregroundStyle(Theme.ok)
+                                .frame(width: 40, height: 40)
+                                .background(Theme.ok.opacity(0.16), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            Text(item.title)
+                                .font(.system(size: 17, weight: .semibold))
+                                .foregroundStyle(Theme.text)
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right").foregroundStyle(Theme.text2)
+                        }
+                        .padding(14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
                 }
-                .padding(.vertical, 4)
             }
-        .listRowBackground(Theme.card)
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
+            .padding(.bottom, 24)
         }
-        .listStyle(.insetGrouped)
-        .scrollContentBackground(.hidden)
         .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
+        .screenChrome()
         .containerBackground(for: .navigation) { NightGlow() }
     }
 }
