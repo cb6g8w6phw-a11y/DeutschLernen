@@ -97,7 +97,7 @@ final class Speaker: ObservableObject {
         }
     }
     func stop() { speaking = false }
-    func speak(_ text: String, rate: Float, voice: String?) { Talk.de(text, rate: rate, voice: voice) }
+    @MainActor func speak(_ text: String, rate: Float, voice: String?) { Talk.de(text, rate: rate, voice: voice) }
 }
 
 struct VoiceSexButtons: View {
