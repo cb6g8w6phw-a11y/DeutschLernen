@@ -1,5 +1,42 @@
 import SwiftUI
 
+struct DeTurn {
+    let speaker: String
+    let text: String
+}
+
+/// Compatibility facade for the existing dialogue screens.
+/// All playback is delegated to VoiceBox, which uses Gemini TTS only.
+@MainActor
+final class GermanVoice {
+    static let shared = GermanVoice()
+    static let sample = "Größe: 12,50 €. Käse, süß und spät. Die Tür ist zu. Ich heiße Jürgen."
+
+    private init() {}
+
+    func speak(text: String, voiceID: String? = nil) {
+        Talk.de(text)
+    }
+
+    func speak(lines: [DeTurn], force: String? = nil) {
+        let dialogue = lines.map { "\($0.speaker): \($0.text)" }.joined(separator: "\n")
+        Talk.de(dialogue)
+    }
+
+    func stop() { VoiceBox.shared.stop() }
+    func pause() { VoiceBox.shared.pause() }
+    func resume() { VoiceBox.shared.resumeOrPlay(VoiceBox.shared.lastText) }
+    func replay() { VoiceBox.shared.replay() }
+}
+
+struct LocalPlayBar: View {
+    @ObservedObject private var box = VoiceBox.shared
+
+    var body: some View {
+        VoiceControls(text: box.lastText)
+    }
+}
+
 struct GermanVoicesView: View {
     var body: some View {
         Form {
@@ -8,7 +45,7 @@ struct GermanVoicesView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                 Button("Odsłuchaj próbkę") {
-                    Talk.de("Guten Tag! Wie geht es Ihnen heute? Ich lerne Deutsch.")
+                    Talk.de(GermanVoice.sample)
                 }
                 PaceButtons()
                 VoiceSexButtons()
