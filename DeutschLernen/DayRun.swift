@@ -77,7 +77,7 @@ struct DailyRunView: View {
     private var phaseTitle: String {
         switch phase {
         case 0: return "Powtórka, około 2 min"
-        case 1: return "Nowy zwrot i słuch, około 3 min"
+        case 1: return "Zdania dopasowane, około 3 min"
         case 2: return "Mówienie, około 4 min"
         case 3: return "Sprawdzenie, około 1 min"
         default: return "Koniec lekcji"
@@ -87,7 +87,7 @@ struct DailyRunView: View {
     private var phaseHint: String {
         switch phase {
         case 0: return "Najpierw dlaczego, potem przykład, na końcu wybór bez podpowiedzi."
-        case 1: return "Najpierw po polsku. Niemiecki słyszysz, zanim zaczniesz pisać."
+        case 1: return "Najpierw wracają trudniejsze zwroty, potem pojawiają się nowe zdania z Twojego poziomu."
         case 2: return "Jedno pytanie w rozmowie. Poprawka krótko po polsku, dalej po niemiecku."
         case 3: return "Bez podpowiedzi. Jedno trafienie nie znaczy, że zdanie jest opanowane."
         default: return "Opanowane jest dopiero po kilku dniach samodzielnej odpowiedzi."
@@ -280,16 +280,64 @@ struct DailyRunView: View {
         }
     }
 
+    /// Dobiera treść z prawdziwego katalogu, a nie z sześciu stałych zdań.
+    /// Najpierw maksymalnie dwie zaległe/słabe pozycje, potem nowe zdania z wybranego poziomu.
     private func lessonWords() -> [Word] {
-        let ranked = LessonLines.all.map { pair -> (Word, Int) in
-            let word = Word(de: pair.de, pl: pair.pl, ex: pair.de, exPl: pair.pl, topic: "Zwroty", level: "A1")
-            return (word, store.stats[pair.de]?.days.count ?? 0)
-        }.sorted { $0.1 < $1.1 }
-        return Array(ranked.prefix(3).map(\.0))
+        let allowedLevels = LearningStore.bands(band)
+        let pool = store.words.filter { word in
+            let hasExample = !word.ex.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                && !word.exPl.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                && !Normalizer.same(word.ex, word.de)
+            let matchesLevel = allowedLevels.isEmpty || allowedLevels.contains(word.level)
+            return hasExample && matchesLevel
+        }
+        guard !pool.isEmpty else {
+            return LessonLines.all.shuffled().prefix(3).map {
+                Word(de: $0.de, pl: $0.pl, ex: $0.de, exPl: $0.pl, topic: "Zwroty", level: "A1")
+            }
+        }
+
+        let now = Date()
+        let reviews = pool.filter { word in
+            guard let stat = store.stats[word.de] else { return false }
+            return stat.due <= now || stat.wrong > stat.correct
+        }.sorted { lhs, rhs in
+            let a = store.stats[lhs.de] ?? WordStat()
+            let b = store.stats[rhs.de] ?? WordStat()
+            if a.due != b.due { return a.due < b.due }
+            let aWeakness = a.wrong - a.correct
+            let bWeakness = b.wrong - b.correct
+            if aWeakness != bWeakness { return aWeakness > bWeakness }
+            return a.stability < b.stability
+        }
+
+        let reviewPicks = Array(reviews.prefix(2))
+        let reviewIDs = Set(reviewPicks.map { Normalizer.clean($0.de) })
+        let unseen = pool.filter {
+            store.stats[$0.de] == nil && !reviewIDs.contains(Normalizer.clean($0.de))
+        }.shuffled()
+        var selected = reviewPicks
+        selected.append(contentsOf: unseen.prefix(max(0, 3 - selected.count)))
+
+        if selected.count < 3 {
+            let selectedIDs = Set(selected.map { Normalizer.clean($0.de) })
+            let remainingReviews = reviews.filter {
+                !selectedIDs.contains(Normalizer.clean($0.de))
+            }
+            selected.append(contentsOf: remainingReviews.prefix(3 - selected.count))
+        }
+        if selected.count < 3 {
+            let selectedIDs = Set(selected.map { Normalizer.clean($0.de) })
+            selected.append(contentsOf: pool.filter {
+                !selectedIDs.contains(Normalizer.clean($0.de))
+            }.shuffled().prefix(3 - selected.count))
+        }
+        return selected
     }
 
     private func meanings(_ right: String) -> [String] {
-        var pool = LessonLines.all.map(\.pl).filter { $0 != right }
+        var pool = Array(Set(store.words.map(\.pl) + LessonLines.all.map(\.pl)))
+            .filter { $0 != right }
         pool.shuffle()
         var rows = Array(pool.prefix(2))
         rows.append(right)
