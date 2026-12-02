@@ -77,7 +77,7 @@ struct DailyRunView: View {
     private var phaseTitle: String {
         switch phase {
         case 0: return "Powtórka, około 2 min"
-        case 1: return "Nowy zwrot i słuch, około 3 min"
+        case 1: return "Zdania dopasowane, około 3 min"
         case 2: return "Mówienie, około 4 min"
         case 3: return "Sprawdzenie, około 1 min"
         default: return "Koniec lekcji"
@@ -87,7 +87,7 @@ struct DailyRunView: View {
     private var phaseHint: String {
         switch phase {
         case 0: return "Najpierw dlaczego, potem przykład, na końcu wybór bez podpowiedzi."
-        case 1: return "Najpierw po polsku. Niemiecki słyszysz, zanim zaczniesz pisać."
+        case 1: return "Najpierw wracają trudniejsze zwroty, potem pojawiają się nowe zdania z Twojego poziomu."
         case 2: return "Jedno pytanie w rozmowie. Poprawka krótko po polsku, dalej po niemiecku."
         case 3: return "Bez podpowiedzi. Jedno trafienie nie znaczy, że zdanie jest opanowane."
         default: return "Opanowane jest dopiero po kilku dniach samodzielnej odpowiedzi."
