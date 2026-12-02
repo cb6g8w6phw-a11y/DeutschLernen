@@ -35,17 +35,25 @@ enum Gemini {
         guard !keys.groq.isEmpty || !keys.gemini.isEmpty else { throw GeminiError.noKey }
 
         var last: Error = GeminiError.badResponse
-        if route == .geminiFirst {
-            if let text = try? await geminiChain(key: keys.gemini, messages: messages, system: system, json: json) {
-                return text
+
+        // Try the preferred provider once. The previous implementation swallowed
+        // Gemini errors here and retried the same three models again at the end,
+        // potentially doubling latency and quota usage when Groq was unavailable.
+        if route == .geminiFirst, !keys.gemini.isEmpty {
+            do {
+                return try await geminiChainThrowing(key: keys.gemini, messages: messages, system: system, json: json)
+            } catch {
+                last = error
             }
         }
+
         if !keys.groq.isEmpty {
             let listed = await groqModels(key: keys.groq)
             let models = listed.isEmpty ? ["openai/gpt-oss-20b", "openai/gpt-oss-120b"] : listed
             for model in models.prefix(2) {
-                do { return try await groqSend(key: keys.groq, model: model, messages: messages, system: system, json: json) }
-                catch let error as URLError where error.code == .timedOut {
+                do {
+                    return try await groqSend(key: keys.groq, model: model, messages: messages, system: system, json: json)
+                } catch let error as URLError where error.code == .timedOut {
                     last = GeminiError.http(408, "Groq/\(model): czas minął, model myślał za długo.")
                 } catch {
                     last = error
@@ -55,10 +63,8 @@ enum Gemini {
                 }
             }
         }
-        if route != .geminiFirst, let text = try? await geminiChain(key: keys.gemini, messages: messages, system: system, json: json) {
-            return text
-        }
-        if route == .geminiFirst, keys.gemini.isEmpty == false {
+
+        if route != .geminiFirst, !keys.gemini.isEmpty {
             do {
                 return try await geminiChainThrowing(key: keys.gemini, messages: messages, system: system, json: json)
             } catch {
