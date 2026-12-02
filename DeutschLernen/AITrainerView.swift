@@ -352,7 +352,8 @@ struct TrainerChat: View {
             let parsed = Self.split(reply)
             lines.append(TrainLine(mine: false, de: parsed.de, pl: parsed.pl))
             if !parsed.chips.isEmpty { chips = parsed.chips }
-            store.noteSkill("speak", ok: true)
+            // The assistant replying does not prove that the learner spoke correctly.
+            // Do not inflate speaking accuracy until the learner's answer is evaluated.
             Talk.de(parsed.de, rate: 0.46)
         } catch {
             errorText = error.localizedDescription
