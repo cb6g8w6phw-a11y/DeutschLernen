@@ -606,7 +606,10 @@ final class Mic: ObservableObject {
         meter.peak = 0
         rearmCount = 0
         note = "Włączam mikrofon…"
-        pickRecognizer()
+        guard pickRecognizer() else {
+            listening = false
+            return
+        }
         let allowed = await askMic()
         guard token == generation else { return }
 
@@ -689,13 +692,17 @@ final class Mic: ObservableObject {
         try session.setActive(true)
     }
 
-    private func pickRecognizer() {
-        for id in [prefer, "de-DE", "pl-PL", Locale.current.identifier] {
-            if let r = SFSpeechRecognizer(locale: Locale(identifier: id)), r.isAvailable {
-                recognizer = r
-                return
-            }
+    private func pickRecognizer() -> Bool {
+        // This microphone is used to assess German. Falling back to Polish or
+        // the iPhone's UI language silently transcribes the wrong language.
+        guard let selected = SFSpeechRecognizer(locale: Locale(identifier: prefer)),
+              selected.isAvailable else {
+            recognizer = nil
+            note = "Rozpoznawanie niemieckiej mowy jest teraz niedostępne. Spróbuj ponownie później albo wpisz zdanie ręcznie."
+            return false
         }
+        recognizer = selected
+        return true
     }
 
     private var rearmCount = 0

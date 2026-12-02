@@ -346,13 +346,16 @@ struct TrainerChat: View {
         loading = true
         errorText = ""
         defer { loading = false }
-        let history = lines.map { GeminiMessage(role: $0.mine ? "user" : "model", text: $0.de) }
+        // Keep the latest turns only; sending the entire chat on every message
+        // makes requests slower and more expensive as the conversation grows.
+        let history = lines.suffix(12).map { GeminiMessage(role: $0.mine ? "user" : "model", text: $0.de) }
         do {
             let reply = try await Gemini.send(messages: history, system: prompt(), route: .geminiFirst)
             let parsed = Self.split(reply)
             lines.append(TrainLine(mine: false, de: parsed.de, pl: parsed.pl))
             if !parsed.chips.isEmpty { chips = parsed.chips }
-            store.noteSkill("speak", ok: true)
+            // The assistant replying does not prove that the learner spoke correctly.
+            // Do not inflate speaking accuracy until the learner's answer is evaluated.
             Talk.de(parsed.de, rate: 0.46)
         } catch {
             errorText = error.localizedDescription

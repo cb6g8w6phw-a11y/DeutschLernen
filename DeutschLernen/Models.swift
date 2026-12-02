@@ -341,6 +341,7 @@ final class LearningStore: ObservableObject {
     }
 
     func record(_ w: Word, correct: Bool) {
+        keep(w)
         var s = stats[w.de] ?? WordStat()
         if correct {
             s.correct += 1
@@ -359,6 +360,7 @@ final class LearningStore: ObservableObject {
     }
 
     func grade(_ w: Word, _ g: Grade, produced: Bool = false) {
+        keep(w)
         var s = stats[w.de] ?? WordStat()
         let today = Self.dayKey()
         switch g {
@@ -388,6 +390,7 @@ final class LearningStore: ObservableObject {
     }
 
     func scheduleTomorrow(_ w: Word) {
+        keep(w)
         var s = stats[w.de] ?? WordStat()
         s.wrong += 1
         if s.days.count > 1 { s.days.removeLast() }
@@ -513,7 +516,9 @@ final class LearningStore: ObservableObject {
     var learningCount: Int {
         stats.values.filter { ($0.correct + $0.wrong + $0.reps) > 0 && !FSRS.mastered($0) }.count
     }
-    var newCount: Int { words.count - stats.count }
+    // Count only words that are actually in the learner's saved catalogue.
+    // stats may also contain older/imported entries that are not in words.
+    var newCount: Int { words.filter { stats[$0.de] == nil }.count }
 
     var weakWords: [Word] {
         words.filter { (stats[$0.de]?.wrong ?? 0) > (stats[$0.de]?.correct ?? 0) }
