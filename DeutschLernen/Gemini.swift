@@ -223,7 +223,7 @@ enum GeminiVoice {
                 "responseModalities": ["AUDIO"],
                 "speechConfig": [
                     "voiceConfig": [
-                        "prebuiltVoiceConfig": ["voiceName": "Charon"]
+                        "prebuiltVoiceConfig": ["voiceName": UserDefaults.standard.string(forKey: "voiceSex") == "f" ? "Kore" : "Charon"]
                     ]
                 ]
             ]
