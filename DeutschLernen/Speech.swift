@@ -89,8 +89,15 @@ enum Talk {
 final class Speaker: ObservableObject {
     static let shared = Speaker()
     @Published var speaking = false
+    static func savedPace() -> Float {
+        switch UserDefaults.standard.string(forKey: "talkPace") {
+        case "fast": return 0.56
+        case "normal": return 0.46
+        default: return 0.36
+        }
+    }
     func stop() { speaking = false }
-    func speak(_ text: String, rate: Float, voice: String?) { speaking = false }
+    func speak(_ text: String, rate: Float, voice: String?) { Talk.de(text, rate: rate, voice: voice) }
 }
 
 struct VoiceSexButtons: View {
