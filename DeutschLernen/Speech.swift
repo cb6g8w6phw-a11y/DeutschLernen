@@ -86,41 +86,9 @@ enum Talk {
     }
 }
 
-final class Speaker: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
+final class Speaker: ObservableObject {
     static let shared = Speaker()
     @Published var speaking = false
-    private let synth = AVSpeechSynthesizer()
-    private var lines: [String] = []
-    private var voiceId: String?
-    private var pace: Float = 0.38
-    private var generation = 0
-
-    private override init() {
-        super.init()
-        synth.delegate = self
-    }
-
-    func speak(_ text: String, rate: Float, voice: String?) {
-        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
-        try? AVAudioSession.sharedInstance().setActive(true)
-        let clean = Talk.spoken(text.replacingOccurrences(of: "*", with: "")).trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !clean.isEmpty else { return }
-        generation += 1
-        synth.stopSpeaking(at: .immediate)
-        lines = sentences(clean)
-        voiceId = voice
-        pace = rate > 0 ? rate : Self.savedPace()
-        speaking = true
-        sayNext(generation)
-    }
-
-    func stop() {
-        generation += 1
-        lines = []
-        synth.stopSpeaking(at: .immediate)
-        speaking = false
-    }
-
     static func savedPace() -> Float {
         switch UserDefaults.standard.string(forKey: "talkPace") {
         case "fast": return 0.56
@@ -128,55 +96,8 @@ final class Speaker: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
         default: return 0.36
         }
     }
-
-    private func sayNext(_ gen: Int) {
-        guard gen == generation else { return }
-        guard !lines.isEmpty else {
-            speaking = false
-            return
-        }
-        let line = lines.removeFirst()
-        let utterance = AVSpeechUtterance(string: line)
-        utterance.voice = picked(voiceId)
-        utterance.rate = pace
-        utterance.pitchMultiplier = 0.95
-        utterance.preUtteranceDelay = 0.05
-        utterance.postUtteranceDelay = 0.45
-        synth.speak(utterance)
-    }
-
-    private func sentences(_ text: String) -> [String] {
-        var parts: [String] = []
-        var piece = ""
-        for ch in text {
-            piece.append(ch)
-            if ".!?".contains(ch) {
-                let trimmed = piece.trimmingCharacters(in: .whitespacesAndNewlines)
-                if trimmed.count > 1 { parts.append(trimmed) }
-                piece = ""
-            }
-        }
-        let rest = piece.trimmingCharacters(in: .whitespacesAndNewlines)
-        if rest.count > 1 { parts.append(rest) }
-        return parts.isEmpty ? [text] : parts
-    }
-
-    private func picked(_ voice: String?) -> AVSpeechSynthesisVoice? {
-        if let voice, !voice.isEmpty, let chosen = AVSpeechSynthesisVoice(identifier: voice) {
-            return chosen
-        }
-        return Talk.chosenVoice()
-    }
-
-    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-        Task { @MainActor in self.sayNext(self.generation) }
-    }
-
-    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
-        Task { @MainActor in
-            if self.lines.isEmpty { self.speaking = false }
-        }
-    }
+    func stop() { speaking = false }
+    @MainActor func speak(_ text: String, rate: Float, voice: String?) { Talk.de(text, rate: rate, voice: voice) }
 }
 
 struct VoiceSexButtons: View {
@@ -277,9 +198,6 @@ final class VoiceBox: NSObject, ObservableObject {
     private var generation = 0
     fileprivate var lastClip: Data?
 
-    private let male = ["nPczCjzI2devNBz1zQrb", "onwK4e9ZLuTAKqWW03F9"]
-    private let female = ["21m00Tcm4TlvDq8ikWAM", "MF3mGyEYCl7XYWbV9V6O"]
-
     func speak(_ text: String, rate: Float, voice: String?) {
         let clean = Talk.spoken(text.replacingOccurrences(of: "*", with: "")).trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty else { return }
@@ -289,39 +207,21 @@ final class VoiceBox: NSObject, ObservableObject {
         player?.stop()
         Speaker.shared.stop()
         lastText = clean
+        lastClip = nil
         note = ""
-        let geminiOn = UserDefaults.standard.object(forKey: "geminiVoice") as? Bool ?? true
-        let geminiKey = Secret.load("geminiKey").trimmingCharacters(in: .whitespacesAndNewlines)
-        let elevenKey = Secret.load("elevenKey").trimmingCharacters(in: .whitespacesAndNewlines)
+        let key = Secret.load("geminiKey").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !key.isEmpty else {
+            playing = false
+            Speaker.shared.speaking = false
+            note = "Brak klucza Gemini. Otwórz Ustawienia i wklej klucz Gemini."
+            return
+        }
         playing = true
         Speaker.shared.speaking = true
         job = Task { [weak self] in
             guard let self else { return }
-            if geminiOn, !geminiKey.isEmpty {
-                do {
-                    let data = try await GeminiVoice.clip(for: clean, key: geminiKey, pace: self.paceName(rate))
-                    guard gen == self.generation else { return }
-                    self.lastClip = data
-                    try self.play(data, speechRate: rate)
-                    return
-                } catch is CancellationError {
-                    return
-                } catch {
-                    guard gen == self.generation else { return }
-                    self.note = "Głos Gemini niedostępny. Czytam głosem zapasowym."
-                }
-            }
-            guard !elevenKey.isEmpty else {
-                self.playing = false
-                Speaker.shared.speaking = false
-                if self.note.isEmpty {
-                    self.note = "Brak klucza Gemini. Ustawienia → wklej klucz, wtedy mówi Gemini."
-                }
-                Speaker.shared.speak(clean, rate: rate, voice: voice)
-                return
-            }
             do {
-                let data = try await self.fetch(clean, key: elevenKey)
+                let data = try await GeminiVoice.clip(for: clean, key: key, pace: self.paceName(rate))
                 guard gen == self.generation else { return }
                 self.lastClip = data
                 try self.play(data, speechRate: rate)
@@ -331,8 +231,7 @@ final class VoiceBox: NSObject, ObservableObject {
                 guard gen == self.generation else { return }
                 self.playing = false
                 Speaker.shared.speaking = false
-                self.note = self.message(error)
-                Speaker.shared.speak(clean, rate: rate, voice: voice)
+                self.note = "Gemini nie wygenerował teraz głosu. Spróbuj ponownie. \(error.localizedDescription)"
             }
         }
     }
@@ -356,8 +255,11 @@ final class VoiceBox: NSObject, ObservableObject {
     func replay() {
         if let lastClip {
             note = ""
-            do { try play(lastClip, speechRate: 0) } catch {
-                note = "Nie dało się odtworzyć nagrania jeszcze raz."
+            do { try play(lastClip, speechRate: 0) }
+            catch {
+                playing = false
+                Speaker.shared.speaking = false
+                note = "Nie udało się odtworzyć nagrania Gemini. Spróbuj ponownie."
             }
             return
         }
@@ -392,7 +294,7 @@ final class VoiceBox: NSObject, ObservableObject {
         audio.delegate = self
         audio.prepareToPlay()
         player = audio
-        audio.play()
+        guard audio.play() else { throw GeminiError.badResponse }
         playing = true
         Speaker.shared.speaking = true
     }
@@ -413,67 +315,6 @@ final class VoiceBox: NSObject, ObservableObject {
         }
         return UserDefaults.standard.string(forKey: "talkPace") ?? "normal"
     }
-
-    private func fetch(_ text: String, key: String) async throws -> Data {
-        let sex = UserDefaults.standard.string(forKey: "voiceSex")
-        let voices = sex == "f" ? female : male
-        let pace = UserDefaults.standard.string(forKey: "talkPace") ?? "slow"
-        let speed = pace == "fast" ? 1.12 : (pace == "normal" ? 1.0 : 0.82)
-        var last = "ElevenLabs nie oddał nagrania."
-        for voice in voices {
-            var req = URLRequest(url: URL(string: "https://api.elevenlabs.io/v1/text-to-speech/\(voice)?output_format=mp3_44100_128")!)
-            req.httpMethod = "POST"
-            req.timeoutInterval = 35
-            req.setValue(key, forHTTPHeaderField: "xi-api-key")
-            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            req.setValue("audio/mpeg", forHTTPHeaderField: "Accept")
-            let body: [String: Any] = [
-                "text": text,
-                "model_id": "eleven_multilingual_v2",
-                "language_code": "de",
-                "voice_settings": [
-                    "stability": 0.62,
-                    "similarity_boost": 0.8,
-                    "style": 0.0,
-                    "use_speaker_boost": true,
-                    "speed": speed
-                ]
-            ]
-            req.httpBody = try JSONSerialization.data(withJSONObject: body)
-            let (data, resp) = try await URLSession.shared.data(for: req)
-            let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
-            if (200..<300).contains(code), !data.isEmpty { return data }
-            last = String(data: data, encoding: .utf8) ?? ""
-            if code == 401 { throw ElevenFail.rejected }
-            if code == 429 { throw ElevenFail.limit }
-        }
-        throw ElevenFail.other(last)
-    }
-
-    private func message(_ error: Error) -> String {
-        if let url = error as? URLError {
-            switch url.code {
-            case .notConnectedToInternet, .dataNotAllowed, .networkConnectionLost:
-                return "Brak internetu. Naturalny głos potrzebuje sieci. Na razie mówię głosem iPhone'a."
-            case .timedOut:
-                return "ElevenLabs nie zdążył. Spróbuj odtworzyć jeszcze raz."
-            default:
-                return "Nie udało się pobrać głosu. Na razie mówię głosem iPhone'a."
-            }
-        }
-        if let fail = error as? ElevenFail {
-            switch fail {
-            case .rejected: return "Klucz ElevenLabs odrzucony. Wklej go jeszcze raz w Ustawieniach."
-            case .limit: return "Limit ElevenLabs na dziś. Odczekaj albo sprawdź konto."
-            case .other: return "Synteza mowy nie wyszła. Na razie mówię głosem iPhone'a."
-            }
-        }
-        return "Synteza mowy nie wyszła. Na razie mówię głosem iPhone'a."
-    }
-}
-
-private enum ElevenFail: Error {
-    case rejected, limit, other(String)
 }
 
 extension VoiceBox: AVAudioPlayerDelegate {
@@ -481,6 +322,7 @@ extension VoiceBox: AVAudioPlayerDelegate {
         Task { @MainActor in
             VoiceBox.shared.playing = false
             Speaker.shared.speaking = false
+            if !flag { VoiceBox.shared.note = "Odtwarzanie głosu Gemini zostało przerwane." }
         }
     }
 
@@ -488,7 +330,7 @@ extension VoiceBox: AVAudioPlayerDelegate {
         Task { @MainActor in
             VoiceBox.shared.playing = false
             Speaker.shared.speaking = false
-            VoiceBox.shared.note = "Nagranie jest uszkodzone. Stuknij odtwórz jeszcze raz."
+            VoiceBox.shared.note = "Nie udało się odczytać nagrania Gemini. Spróbuj ponownie."
         }
     }
 }

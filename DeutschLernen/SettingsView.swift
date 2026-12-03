@@ -4,9 +4,7 @@ struct SettingsView: View {
     @EnvironmentObject var store: LearningStore
     @State private var groq = ""
     @State private var gemini = ""
-    @AppStorage("geminiVoice") private var geminiVoice = true
     @AppStorage("appScheme") private var appScheme = "dark"
-    @State private var eleven = ""
     @State private var keyOK = false
     @AppStorage("profileJob") private var job = ""
     @AppStorage("profileCity") private var city = ""
@@ -58,10 +56,10 @@ struct SettingsView: View {
                 Section {
                     NavigationLink("Głosy niemieckie") { GermanVoicesView() }
                     Toggle("Animacja po lekcji", isOn: $lessonMotion)
-                    Text("Odtwarzanie lekcji idzie głosem iPhone’a i nie wysyła tekstu do AI. Rozmowa w zakładce Mów zostaje osobno.")
+                    Text("Wszystkie odsłuchy niemieckiego korzystają z Google Gemini. Wymagają internetu.")
                         .font(.footnote).foregroundStyle(.secondary)
                 } header: {
-                    Text("Głos offline")
+                    Text("Głos Gemini")
                 }
                 Section("Motyw") {
                     Picker("Motyw", selection: $appScheme) {
@@ -79,25 +77,13 @@ struct SettingsView: View {
                         .onChange(of: gemini) { _, value in Secret.save(value, "geminiKey") }
                     Link("Klucz Gemini: aistudio.google.com/apikey",
                          destination: URL(string: "https://aistudio.google.com/apikey")!)
-                    Toggle("Głos Gemini wszędzie", isOn: $geminiVoice)
-                    Text("Każdy odsłuch w aplikacji idzie najpierw głosem Gemini. Tempo ustawiasz niżej. Jak Gemini nie odpowie, zostaje ElevenLabs albo głos iPhone'a.")
+                    Text("Gemini jest jedynym silnikiem głosu. Jeśli generowanie się nie powiedzie, aplikacja pokaże błąd zamiast używać innego głosu.")
                         .font(.footnote).foregroundStyle(.secondary)
                     PaceButtons()
                     Link("Otwórz aplikację Gemini do gadania głosem",
                          destination: URL(string: "https://gemini.google.com/app")!)
                 } header: {
                     Text("Gemini — głos i czat")
-                }
-                Section {
-                    SecureField("Klucz ElevenLabs", text: $eleven)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .onChange(of: eleven) { _, value in Secret.save(value, "elevenKey") }
-                    Link("Klucz głosu: elevenlabs.io", destination: URL(string: "https://elevenlabs.io/app/settings/api-keys")!)
-                    Text("Zapasowy głos, gdy Gemini nie odpowie.")
-                        .font(.footnote).foregroundStyle(.secondary)
-                } header: {
-                    Text("ElevenLabs — zapasowy głos")
                 }
                 Section {
                     SecureField("Klucz Groq", text: $groq)
@@ -147,7 +133,6 @@ struct SettingsView: View {
             .onAppear {
                 groq = Secret.load("groqKey")
                 gemini = Secret.load("geminiKey")
-                eleven = Secret.load("elevenKey")
                 Task { await refreshNotify() }
             }
             .onChange(of: islandSentence) { _, _ in applyIsland() }
