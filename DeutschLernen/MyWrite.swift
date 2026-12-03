@@ -11,6 +11,9 @@ struct WriteLearnView: View {
     @State private var hide = false
     @State private var typed = ""
     @State private var verdict = ""
+    @State private var practiceMode = "write"
+    @State private var wordChoices: [String] = []
+    @State private var selectedWords: [String] = []
     @FocusState private var writing: Bool
 
     private var mine: [Word] {
@@ -48,6 +51,7 @@ struct WriteLearnView: View {
                             hide = false
                             typed = ""
                             verdict = ""
+                            makeWordPuzzle()
                         } label: {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(word.pl).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
@@ -70,27 +74,74 @@ struct WriteLearnView: View {
 
     @ViewBuilder private var current: some View {
         Text(polish).font(.headline)
-        if hide {
+        Picker("Ćwiczenie", selection: $practiceMode) {
+            Text("Napisz zdanie").tag("write")
+            Text("Ułóż zdanie").tag("arrange")
+        }
+        .pickerStyle(.segmented)
+
+        VoiceControls(text: german)
+
+        if practiceMode == "write" {
             TextField("Napisz po niemiecku", text: $typed, axis: .vertical)
                 .textFieldStyle(.roundedBorder)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .focused($writing)
-            Button("Sprawdź") { grade() }
+            Button("Sprawdź zdanie") { grade() }
                 .primaryButton()
                 .disabled(typed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            if !verdict.isEmpty { Text(verdict).foregroundStyle(Theme.text2) }
         } else {
-            Text(german).font(.title3.bold())
-            Button { Talk.de(german, rate: 0.42) } label: { Label("Posłuchaj", systemImage: "speaker.wave.2") }
-                .buttonStyle(MatteGlassButton())
-            Button("Schowaj i napisz sam") {
-                hide = true
-                typed = ""
-                verdict = ""
-                writing = true
+            Text("Wybierz słowa w prawidłowej kolejności.")
+                .font(.footnote)
+                .foregroundStyle(Theme.text2)
+            Text(selectedWords.isEmpty ? "Ułóż tutaj zdanie…" : selectedWords.joined(separator: " "))
+                .font(.title3.weight(.semibold))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(12)
+                .background(Theme.card, in: RoundedRectangle(cornerRadius: 14))
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 76), spacing: 8)], spacing: 8) {
+                ForEach(Array(wordChoices.enumerated()), id: \.offset) { index, word in
+                    Button(word) {
+                        selectedWords.append(word)
+                        wordChoices.remove(at: index)
+                    }
+                    .buttonStyle(MatteGlassButton())
+                }
             }
-            .primaryButton()
+            HStack {
+                Button("Cofnij") {
+                    if let last = selectedWords.popLast() { wordChoices.append(last) }
+                }
+                .buttonStyle(MatteGlassButton())
+                Button("Sprawdź") { gradeArrangement() }
+                    .primaryButton()
+                    .disabled(selectedWords.isEmpty || !wordChoices.isEmpty)
+            }
+        }
+        if !verdict.isEmpty { Text(verdict).foregroundStyle(Theme.text2) }
+    }
+
+    private func makeWordPuzzle() {
+        let words = german.split(whereSeparator: { $0.isWhitespace }).map(String.init)
+        wordChoices = words.shuffled()
+        selectedWords = []
+    }
+
+    private func gradeArrangement() {
+        let answer = selectedWords.joined(separator: " ")
+        let word = Word(de: german, pl: polish, ex: german, exPl: polish, topic: "Moje", level: "A2")
+        if Normalizer.same(answer, german) {
+            verdict = "Dobrze! Zdanie jest ułożone poprawnie."
+            store.grade(word, .easy, produced: true)
+            store.noteSkill("sentence", ok: true)
+            Haptic.good()
+        } else {
+            verdict = "Jeszcze nie. Poprawna kolejność: \(german)"
+            store.scheduleTomorrow(word)
+            HardBook.add(de: german, pl: polish)
+            store.noteSkill("sentence", ok: false)
+            Haptic.bad()
         }
     }
 
@@ -123,6 +174,7 @@ struct WriteLearnView: View {
             hide = false
             typed = ""
             verdict = ""
+            makeWordPuzzle()
             let word = Word(de: de, pl: polish, ex: de, exPl: polish, topic: "Moje", level: "A2")
             store.pinForReview(word)
             input = ""

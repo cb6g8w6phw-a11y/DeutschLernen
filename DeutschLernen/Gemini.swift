@@ -203,8 +203,17 @@ enum GeminiVoice {
         let models = ["gemini-2.5-flash-preview-tts", "gemini-2.5-flash-tts"]
         var last: Error = GeminiError.badResponse
         for model in models {
-            do { return try await once(model: model, text: text, key: key, pace: pace) }
-            catch { last = error }
+            // Retry transient network/API failures once before moving to the second Gemini model.
+            for attempt in 0..<2 {
+                do {
+                    return try await once(model: model, text: text, key: key, pace: pace)
+                } catch is CancellationError {
+                    throw CancellationError()
+                } catch {
+                    last = error
+                    if attempt == 0 { try? await Task.sleep(nanoseconds: 500_000_000) }
+                }
+            }
         }
         throw last
     }
