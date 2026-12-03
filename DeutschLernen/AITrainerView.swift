@@ -264,12 +264,7 @@ struct TrainerChat: View {
                 Text(line.pl).font(.subheadline).foregroundStyle(Theme.text2)
             }
             if !line.mine {
-                Button { Talk.de(line.de, rate: 0.46) } label: {
-                    Label("Posłuchaj", systemImage: "speaker.wave.2")
-                        .font(.subheadline.weight(.semibold))
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(Theme.ok)
+                VoiceControls(text: line.de)
             }
         }
         .padding(14)
