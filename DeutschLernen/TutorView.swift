@@ -522,10 +522,10 @@ struct TutorView: View {
         let text = mic.text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
         mic.text = ""
-        Task { await send(text) }
+        Task { await send(text, spoken: true) }
     }
 
-    private func send(_ raw: String) async {
+    private func send(_ raw: String, spoken: Bool = false) async {
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, !loading else { return }
         Keyboard.hide()
@@ -547,15 +547,15 @@ struct TutorView: View {
             if !turn.err.isEmpty { store.addMistake(turn.err) }
             turns.append(turn)
             tickTalk()
-            store.noteSaid(ok: turn.flag != "fix")
+            if spoken { store.noteSaid(ok: turn.flag != "fix") }
             Talk.de(speech(turn))
         } catch {
             chatError = error.localizedDescription
-            pushLocal(said: text, expected: expected)
+            pushLocal(said: text, expected: expected, spoken: spoken)
         }
     }
 
-    private func pushLocal(said: String, expected: String) {
+    private func pushLocal(said: String, expected: String, spoken: Bool) {
         let ok = expected.isEmpty || TalkMatch.close(said, expected)
         let exact = !expected.isEmpty && TalkMatch.same(said, expected)
         if !expected.isEmpty && !exact {
@@ -571,7 +571,7 @@ struct TutorView: View {
         let beat = nextBeat(after: expected)
         turns.append(Turn(role: "model", german: beat.de, polish: beat.pl, say: beat.say, flag: ok ? "ok" : "fix"))
         tickTalk()
-        store.noteSaid(ok: ok)
+        if spoken { store.noteSaid(ok: ok) }
         Talk.de(beat.de)
     }
 

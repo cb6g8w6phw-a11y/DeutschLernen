@@ -524,7 +524,14 @@ private struct DrillHub: View {
             HubItem(id: "mistakes", title: "Błędy", icon: "exclamationmark.bubble", screen: AnyView(MistakeReview())),
             HubItem(id: "dictation", title: "Dyktando", icon: "pencil.line", screen: AnyView(DictationView())),
             HubItem(id: "games", title: "Gry", icon: "gamecontroller", screen: AnyView(GamesHome())),
-            HubItem(id: "rescue", title: "Ratunek", icon: "lifepreserver", screen: AnyView(RescueView()))
+            HubItem(id: "rescue", title: "Ratunek", icon: "lifepreserver", screen: AnyView(RescueView())),
+            HubItem(id: "plan", title: "Plan dnia", icon: "calendar", screen: AnyView(DayPlanView())),
+            HubItem(id: "fifteen", title: "15 słów", icon: "text.book.closed", screen: AnyView(FifteenView())),
+            HubItem(id: "gaps", title: "Luki ze słuchu", icon: "ear", screen: AnyView(GapListenView())),
+            HubItem(id: "hard", title: "Trudne słowa", icon: "exclamationmark.triangle", screen: AnyView(HardWords())),
+            HubItem(id: "pace", title: "Tempo", icon: "timer", screen: AnyView(PaceSheet(onDone: {}))),
+            HubItem(id: "week", title: "Test tygodnia", icon: "checkmark.seal", screen: AnyView(WeekCheck())),
+            HubItem(id: "fault", title: "Napraw błąd", icon: "wrench", screen: AnyView(FaultRepair()))
         ])
     }
 }

@@ -1,11 +1,11 @@
 import SwiftUI
 
-private struct Beat {
+struct Beat {
     var pl: String
     var de: String
 }
 
-private struct CourseLesson: Identifiable {
+struct CourseLesson: Identifiable {
     var id: String
     var title: String
     var explain: String
@@ -21,10 +21,13 @@ private struct CourseLesson: Identifiable {
     var answer: Int
     var check: Beat
     var canSay: String
+    var chapter: String = "A1"
+    var symbol: String = "circle.fill"
 }
 
-private enum CourseBank {
-    static let all: [CourseLesson] = [
+enum CourseBank {
+    static let all: [CourseLesson] = base + CoursePack.more
+    static let base: [CourseLesson] = [
         CourseLesson(
             id: "jestem", title: "Jestem i nazywam się",
             explain: "„Jestem” to ich bin, nie ich habe. Imię: ich heiße. Skąd jesteś: ich komme aus. Czasownik stoi na drugim miejscu.",
@@ -135,7 +138,9 @@ private enum CourseBank {
             listenPl: "Pytają, czy wczoraj pracowałeś. Tak, pracowałeś.",
             question: "Kiedy pracowałeś?", options: ["Wczoraj", "Jutro", "Nigdy"], answer: 0,
             check: Beat(pl: "Wczoraj pracowałem.", de: "Gestern habe ich gearbeitet."),
-            canSay: "Mówisz, co już zrobiłeś: habe i imiesłów na końcu."
+            canSay: "Mówisz, co już zrobiłeś: habe i imiesłów na końcu.",
+            chapter: "A2",
+            symbol: "checkmark.circle"
         ),
         CourseLesson(
             id: "przyimki", title: "Gdzie to jest",
@@ -149,7 +154,9 @@ private enum CourseBank {
             listenPl: "Pytają, gdzie jesteś. Na budowie, obok rampy.",
             question: "Gdzie jesteś?", options: ["Na budowie", "U lekarza", "W pociągu"], answer: 0,
             check: Beat(pl: "Jestem na budowie.", de: "Ich bin auf der Baustelle."),
-            canSay: "Mówisz, gdzie jesteś: na budowie, na przerwie, u szefa."
+            canSay: "Mówisz, gdzie jesteś: na budowie, na przerwie, u szefa.",
+            chapter: "A2",
+            symbol: "mappin"
         ),
         CourseLesson(
             id: "weil", title: "Dlaczego",
@@ -163,7 +170,9 @@ private enum CourseBank {
             listenPl: "Pytają, czemu później. Bo autobus ma opóźnienie.",
             question: "Dlaczego później?", options: ["Autobus ma opóźnienie", "Przerwa jest krótka", "Szef jest tutaj"], answer: 0,
             check: Beat(pl: "Zostaję w domu, bo jestem chory.", de: "Ich bleibe zu Hause, weil ich krank bin."),
-            canSay: "Podajesz powód i czasownik po weil stoi na końcu."
+            canSay: "Podajesz powód i czasownik po weil stoi na końcu.",
+            chapter: "A2",
+            symbol: "text.bubble"
         ),
         CourseLesson(
             id: "sklep", title: "W sklepie",
@@ -177,7 +186,9 @@ private enum CourseBank {
             listenPl: "Kasjer pyta, czego chcesz. Chleb. Kosztuje dwa euro.",
             question: "Ile kosztuje chleb?", options: ["Dwa euro", "Dwadzieścia minut", "Jedno zwolnienie"], answer: 0,
             check: Beat(pl: "Chciałbym chleb, proszę.", de: "Ich möchte ein Brot, bitte."),
-            canSay: "Zamawiasz w sklepie i pytasz o cenę."
+            canSay: "Zamawiasz w sklepie i pytasz o cenę.",
+            chapter: "A2",
+            symbol: "bag"
         ),
         CourseLesson(
             id: "polecenie", title: "Polecenie na budowie",
@@ -191,7 +202,9 @@ private enum CourseBank {
             listenPl: "Masz odsunąć paletę i założyć kask.",
             question: "Co masz zrobić?", options: ["Odsunąć paletę i założyć kask", "Iść do sklepu", "Kończyć zmianę"], answer: 0,
             check: Beat(pl: "Gdzie ma stanąć paleta?", de: "Wo soll die Palette hin?"),
-            canSay: "Rozumiesz polecenie i pytasz, gdy miejsce nie jest jasne."
+            canSay: "Rozumiesz polecenie i pytasz, gdy miejsce nie jest jasne.",
+            chapter: "A2",
+            symbol: "hammer"
         )
     ]
 }
@@ -213,7 +226,10 @@ enum CourseGate {
     }
 
     static var stops: [Stop] {
-        CourseBank.all.map { Stop(id: $0.id, title: $0.title, chapter: chapter($0.id), symbol: symbol($0.id)) }
+        CourseBank.all.map { lesson in
+            let mark = lesson.symbol == "circle.fill" ? symbol(lesson.id) : lesson.symbol
+            return Stop(id: lesson.id, title: lesson.title, chapter: lesson.chapter, symbol: mark)
+        }
     }
 
     static func current() -> Stop {
@@ -250,13 +266,6 @@ enum CourseGate {
         UserDefaults.standard.stringArray(forKey: key) ?? []
     }
 
-    private static func chapter(_ id: String) -> String {
-        switch id {
-        case "perfekt", "przyimki", "weil", "sklep", "polecenie": return "A2"
-        default: return "A1"
-        }
-    }
-
     private static func symbol(_ id: String) -> String {
         switch id {
         case "jestem": return "person.fill"
@@ -266,10 +275,6 @@ enum CourseGate {
         case "przypadek": return "arrow.left.arrow.right"
         case "musze": return "bolt.fill"
         case "pytania": return "questionmark.bubble"
-        case "perfekt": return "checkmark.circle"
-        case "przyimki": return "mappin"
-        case "weil": return "text.bubble"
-        case "sklep": return "bag"
         default: return "hammer"
         }
     }
@@ -476,9 +481,10 @@ struct CourseView: View {
                     writing = false
                 } else {
                     alt = true
+                    let wrong = typed
                     typed = ""
                     store.noteSkill("sentence", ok: false)
-                    keep(beat)
+                    keep(beat, said: wrong)
                 }
             }
             .primaryButton()
@@ -531,40 +537,54 @@ struct CourseView: View {
     }
 
     private var speak: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Powiedz to zdanie. Samo kliknięcie nic nie zalicza.").font(.subheadline).foregroundStyle(Theme.text2)
+        let heard = mic.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let parts = heard.isEmpty ? [] : Heard.parts(target: lesson.check.de, heard: heard)
+        return VStack(alignment: .leading, spacing: 10) {
+            Text("Powiedz zdanie do mikrofonu. Wpisywanie nie zalicza mówienia.")
+                .font(.subheadline)
+                .foregroundStyle(Theme.text2)
             Text(lesson.check.pl).font(.title3.bold())
             Button { Talk.de(lesson.check.de, rate: 0.42) } label: { Label("Posłuchaj wzoru", systemImage: "speaker.wave.2.fill") }
                 .buttonStyle(MatteGlassButton())
             Button { mic.toggle() } label: { Label(mic.listening ? "Stop" : "Mówię", systemImage: "mic.fill") }
                 .buttonStyle(MatteGlassButton())
-            if !mic.text.isEmpty { Text(mic.text).foregroundStyle(Theme.text2) }
+            if !heard.isEmpty {
+                HStack(spacing: 4) {
+                    ForEach(Array(parts.enumerated()), id: \.offset) { _, part in
+                        Text(part.word)
+                            .font(.headline)
+                            .foregroundStyle(part.ok ? Theme.ok : Theme.bad)
+                    }
+                }
+            }
+            Text("Telefon rozpoznaje słowa. Nie ocenia akcentu.")
+                .font(.footnote)
+                .foregroundStyle(Theme.text2)
             if !mic.note.isEmpty { Text(mic.note).font(.footnote).foregroundStyle(Theme.text2) }
-            TextField("Albo wpisz to, co powiedziałeś", text: $typed, axis: .vertical)
-                .lineLimit(2...4)
-                .textFieldStyle(.roundedBorder)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
             Button("Sprawdź mówienie") {
-                let said = mic.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? typed : mic.text
-                if close(said, lesson.check.de) {
+                guard !heard.isEmpty else { return }
+                if close(heard, lesson.check.de) {
                     CourseGate.mark("speak", lesson.id)
                     store.noteSkill("speak", ok: true)
                     if CourseGate.has("write", lesson.id), !passed.contains(lesson.id) {
                         passed.append(lesson.id)
                         UserDefaults.standard.set(passed, forKey: "coursePassed")
+                        if !UserDefaults.standard.bool(forKey: "xp-\(lesson.id)") {
+                            UserDefaults.standard.set(true, forKey: "xp-\(lesson.id)")
+                            let chapterDone = CourseGate.stops.filter { $0.chapter == lesson.chapter }.allSatisfy { CourseGate.mastered($0.id) }
+                            store.grantXP(15, badge: passed.count == 1 ? "pierwsza-lekcja" : (chapterDone ? "rozdzial-\(lesson.chapter)" : nil))
+                        }
                     }
                     mic.stop()
-                    typed = ""
                     step = 8
                 } else {
                     store.noteSkill("speak", ok: false)
                     alt = true
-                    keep(lesson.check)
+                    keep(lesson.check, said: heard)
                 }
             }
             .primaryButton()
-            .disabled(typed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && mic.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            .disabled(heard.isEmpty)
             if alt { Text(lesson.again).foregroundStyle(Theme.text2) }
         }
     }
@@ -631,16 +651,19 @@ struct CourseView: View {
         recallDone = next == 0
     }
 
-    private func keep(_ beat: Beat) {
+    private func keep(_ beat: Beat, said: String = "") {
         if !misses.contains(beat.pl) { misses.append(beat.pl) }
         UserDefaults.standard.set(misses, forKey: "courseMiss")
         store.grade(word(beat), .hard, produced: false)
+        if !said.isEmpty, let kind = FaultScan.kind(said: said, expected: beat.de) {
+            store.noteFault(kind)
+        }
         HardBook.add(de: beat.de, pl: beat.pl)
         Haptic.bad()
     }
 
     private func word(_ beat: Beat) -> Word {
-        Word(de: beat.de, pl: beat.pl, ex: beat.de, exPl: beat.pl, topic: "Lekcja", level: "A1")
+        Word(de: beat.de, pl: beat.pl, ex: beat.de, exPl: beat.pl, topic: "Lekcja", level: lesson.chapter)
     }
 
     private func close(_ typed: String, _ expected: String) -> Bool {

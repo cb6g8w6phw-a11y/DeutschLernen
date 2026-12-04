@@ -189,9 +189,12 @@ struct Journal: Codable {
     var skillSpeakBad: Int = 0
     var skillVocabOK: Int = 0
     var skillVocabBad: Int = 0
+    var xp: Int = 0
+    var badges: [String] = []
+    var faultHits: [String: Int] = [:]
 
     private enum CodingKeys: String, CodingKey {
-        case startDay, day, reviews, month, monthSeconds, listenOk, listenTries, listenSeconds, listenToday, listenTodayDay, said, scenes, sceneStars, mistakes, streak, bestStreak, lastActive, history, todayOK, todayBad, skillListenOK, skillListenBad, skillGrammarOK, skillGrammarBad, skillSentenceOK, skillSentenceBad, skillSpeakOK, skillSpeakBad, skillVocabOK, skillVocabBad
+        case startDay, day, reviews, month, monthSeconds, listenOk, listenTries, listenSeconds, listenToday, listenTodayDay, said, scenes, sceneStars, mistakes, streak, bestStreak, lastActive, history, todayOK, todayBad, skillListenOK, skillListenBad, skillGrammarOK, skillGrammarBad, skillSentenceOK, skillSentenceBad, skillSpeakOK, skillSpeakBad, skillVocabOK, skillVocabBad, xp, badges, faultHits
     }
 
     init() {}
@@ -228,6 +231,9 @@ struct Journal: Codable {
         skillSpeakBad = try c.decodeIfPresent(Int.self, forKey: .skillSpeakBad) ?? 0
         skillVocabOK = try c.decodeIfPresent(Int.self, forKey: .skillVocabOK) ?? 0
         skillVocabBad = try c.decodeIfPresent(Int.self, forKey: .skillVocabBad) ?? 0
+        xp = try c.decodeIfPresent(Int.self, forKey: .xp) ?? 0
+        badges = try c.decodeIfPresent([String].self, forKey: .badges) ?? []
+        faultHits = try c.decodeIfPresent([String: Int].self, forKey: .faultHits) ?? [:]
     }
 
     func encode(to encoder: Encoder) throws {
@@ -262,6 +268,9 @@ struct Journal: Codable {
         try c.encode(skillSpeakBad, forKey: .skillSpeakBad)
         try c.encode(skillVocabOK, forKey: .skillVocabOK)
         try c.encode(skillVocabBad, forKey: .skillVocabBad)
+        try c.encode(xp, forKey: .xp)
+        try c.encode(badges, forKey: .badges)
+        try c.encode(faultHits, forKey: .faultHits)
     }
 }
 
@@ -759,6 +768,25 @@ final class LearningStore: ObservableObject {
         }
         if ok { journal.todayOK += 1 } else { journal.todayBad += 1 }
         noteReview()
+    }
+
+    func noteFault(_ kind: String) {
+        roll()
+        journal.faultHits[kind, default: 0] += 1
+        publishJournal()
+    }
+
+    func grantXP(_ points: Int, badge: String?) {
+        roll()
+        journal.xp += points
+        if let badge, !journal.badges.contains(badge) {
+            journal.badges.append(badge)
+        }
+        publishJournal()
+    }
+
+    func topFault() -> (name: String, hits: Int)? {
+        journal.faultHits.max { $0.value < $1.value }.map { ($0.key, $0.value) }
     }
 
     private func noteOutcome(ok: Bool) {

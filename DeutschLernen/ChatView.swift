@@ -186,7 +186,6 @@ struct ChatView: View {
             let history = messages.map { GeminiMessage(role: $0.role, text: $0.text) }
             let reply = try await Gemini.send(messages: history, system: systemPrompt(), route: .geminiFirst)
             messages.append(ChatMsg(role: "model", text: reply))
-            store.noteSkill("speak", ok: true)
         } catch {
             messages.append(ChatMsg(role: "model", text: error.localizedDescription))
         }

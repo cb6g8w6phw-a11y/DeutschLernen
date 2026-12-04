@@ -25,6 +25,7 @@ struct StatsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     levelCard
+                    courseCard
                     goalCard
                     summary
                     WeekSkills().padding(16).themedCard()
@@ -78,6 +79,41 @@ struct StatsView: View {
         }
         .padding(16)
         .themedCard()
+    }
+
+    private var courseCard: some View {
+        let done = CourseBank.all.filter { CourseGate.mastered($0.id) }.count
+        let total = CourseBank.all.count
+        let a1 = CourseBank.all.filter { $0.chapter == "A1" }
+        let a2 = CourseBank.all.filter { $0.chapter == "A2" }
+        let a1done = a1.filter { CourseGate.mastered($0.id) }.count
+        let a2done = a2.filter { CourseGate.mastered($0.id) }.count
+        return VStack(alignment: .leading, spacing: 8) {
+            Text("Kurs").font(.title3.bold())
+            Text("\(done) z \(total) lekcji zaliczonych pisaniem i mówieniem. Samo kliknięcie się nie liczy.")
+            Text("A1: \(a1done)/\(a1.count). A2: \(a2done)/\(a2.count).")
+            ThickBar(value: Double(done) / Double(max(total, 1)))
+            Text(skillLine("Słuchanie", store.journal.skillListenOK, store.journal.skillListenBad))
+            Text(skillLine("Mówienie", store.journal.skillSpeakOK, store.journal.skillSpeakBad))
+            Text(skillLine("Pisanie", store.journal.skillSentenceOK, store.journal.skillSentenceBad))
+            Text(skillLine("Gramatyka", store.journal.skillGrammarOK, store.journal.skillGrammarBad))
+            if let fault = store.topFault(), fault.hits > 0 {
+                Text("Najczęstszy powtarzający się błąd: \(FaultScan.explain(fault.name)) Licznik: \(fault.hits).")
+            } else {
+                Text("Brak powtarzającego się błędu. Licznik rusza od prawdziwej pomyłki.")
+            }
+            Text("XP: \(store.journal.xp). Odznaki: \(store.journal.badges.isEmpty ? "jeszcze nie" : store.journal.badges.joined(separator: ", ")).")
+            Text("Do powtórki dziś: \(store.dueToday) słów.")
+            NavigationLink("Napraw ten błąd") { FaultRepair() }
+        }
+        .padding(16)
+        .themedCard()
+    }
+
+    private func skillLine(_ name: String, _ ok: Int, _ bad: Int) -> String {
+        let total = ok + bad
+        if total == 0 { return "\(name): jeszcze bez prób." }
+        return "\(name): \(ok) dobrze, \(bad) źle, z \(total) prób."
     }
 
     private var goalCard: some View {

@@ -270,97 +270,15 @@ struct TodayView: View {
                     }
                     .buttonStyle(.plain)
                     LessonPath()
+                    courseMeter
                     VStack(spacing: 10) {
                         homeLink("Mówienie", "Powiedz zdanie z lekcji", "mic.fill") { AITrainerView() }
                         homeLink("Słuchanie", "Najpierw ucho, potem pytanie", "headphones") { ListenView() }
                         homeLink("Słówka", "Powtórki i nowe słowa", "rectangle.stack") { WortHome() }
                         homeLink("Postępy", "Co już piszesz i mówisz", "chart.bar") { StatsView() }
+                        homeLink("Tydzień", "Gramatyka, pisanie, słuch, mowa", "calendar") { WeekCheck() }
+                        homeLink("Napraw błąd", "Ta sama zasada, kilka razy", "wrench") { FaultRepair() }
                     }
-                    VStack(alignment: .leading, spacing: 14) {
-                        HStack {
-                            Text("TWÓJ PLAN NA DZIŚ")
-                                .font(.caption.weight(.bold))
-                                .foregroundStyle(Color(hex: "16301C"))
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 5)
-                                .background(Theme.ok, in: Capsule())
-                            Spacer()
-                            MinutePick(minutes: $dailyMinutes)
-                                .frame(maxWidth: 220)
-                        }
-                        if let current {
-                            Text(current.title)
-                                .font(.system(size: 32, weight: .bold))
-                            Text("Aplikacja dobiera kolejność z powtórek, błędów i słabszej umiejętności.")
-                                .foregroundStyle(Theme.text2)
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text("1. TERAZ – ZACZNIJ TUTAJ")
-                                    .font(.caption.weight(.bold))
-                                    .foregroundStyle(Theme.ok)
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 4)
-                                    .background(Theme.ok.opacity(0.16), in: Capsule())
-                                Text(current.title).font(.title3.bold())
-                                Text("\(current.minutes) minut · \(current.detail)")
-                                    .foregroundStyle(Theme.text2)
-                                Text("Dlaczego? \(current.why)")
-                                    .font(.subheadline)
-                                    .foregroundStyle(Theme.ok)
-                                PlanStepLink(block: current, prominent: true)
-                                Button("Pomiń") {
-                                    DayPlan.advance(done: false)
-                                    planTick += 1
-                                }
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(Theme.text2)
-                            }
-                            .padding(14)
-                            .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                            ForEach(Array(upcoming.enumerated()), id: \.element.id) { offset, step in
-                                HStack(alignment: .top, spacing: 12) {
-                                    Text("\(offset + 2)")
-                                        .font(.headline)
-                                        .foregroundStyle(Theme.text2)
-                                        .frame(width: 18)
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(step.title).font(.headline)
-                                        Text("\(step.minutes) minut · \(step.detail)")
-                                            .font(.subheadline)
-                                            .foregroundStyle(Theme.text2)
-                                    }
-                                }
-                            }
-                            HStack {
-                                Text("Krok \(min(DayPlan.index() + 1, max(planBlocks.count, 1))) z \(planBlocks.count)")
-                                    .foregroundStyle(Theme.text2)
-                                Spacer()
-                                Text("\(studiedMinutes) / \(dailyMinutes) min")
-                                    .font(.headline)
-                            }
-                            ProgressView(value: Double(DayPlan.index()), total: Double(max(planBlocks.count, 1)))
-                                .tint(Theme.ok)
-                        } else {
-                            Text("Dzień zamknięty")
-                                .font(.system(size: 32, weight: .bold))
-                            Text("Zrobione: \(DayPlan.finished().count). Pominięte: \(DayPlan.skipped().count).")
-                            Text("Czas dziś: \(studiedMinutes) min. Poprawne odpowiedzi: \(store.journal.day == LearningStore.dayKey() ? store.journal.todayOK : 0).")
-                                .foregroundStyle(Theme.text2)
-                            if let strong = strongSkill {
-                                Text("Mocniej wychodzi: \(strong).").foregroundStyle(Theme.ok)
-                            }
-                            if let miss = store.journal.mistakes.first {
-                                Text("Do poprawy: \(miss.fix.isEmpty ? miss.text : miss.fix)")
-                                    .foregroundStyle(Theme.text2)
-                            }
-                            Text("Jutro plan zacznie się od innego tematu, nie od tego samego kroku.")
-                                .foregroundStyle(Theme.text2)
-                        }
-                    }
-                    .padding(16)
-                    .background(Color(hex: "13241C"), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-                    .id(planTick)
-                    Text("Reszta nauki")
-                        .font(.title3.weight(.semibold))
                     NavigationLink { MoreTools() } label: {
                         HStack {
                             Text("Rozmowy, gramatyka, praca i testy")
@@ -371,34 +289,6 @@ struct TodayView: View {
                         .foregroundStyle(.white)
                         .padding(16)
                         .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    }
-                    .buttonStyle(.plain)
-                    Text("Szybko")
-                        .font(.title3.weight(.semibold))
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                        trainTile("15 słów", "Rodzajnik i zdanie", "text.book.closed", 15) { FifteenView() }
-                        trainTile("Test poziomu", "Osiem pytań, A1–B2", "checkmark.seal", 4) { PlacementTest(onDone: { didPlace = true }) }
-                        trainTile("Odpowiedz", "Słyszysz i mówisz", "bubble.left.and.bubble.right", 8) { SpeakBackView() }
-                        trainTile("Luki", "Ze słuchu", "ear", 8) { GapListenView() }
-                        trainTile("Trudne", "To, co mylisz", "exclamationmark.triangle", 10) { HardWords() }
-                        trainTile("Tempo", "10, 20, 30 albo 60 min", "timer", dailyMinutes) { PaceSheet(onDone: { paceChosen = true }) }
-                    }
-                    NavigationLink { RepairView() } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: "brain")
-                                .font(.title2)
-                                .foregroundStyle(Theme.ok)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Trener błędów").font(.headline)
-                                Text("Powtarzaj to, co sprawia Ci trudność")
-                                    .font(.subheadline)
-                                    .foregroundStyle(Theme.text2)
-                            }
-                            Spacer()
-                            Image(systemName: "chevron.right").foregroundStyle(Theme.text2)
-                        }
-                        .padding(16)
-                        .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                     }
                     .buttonStyle(.plain)
                     VStack(alignment: .leading, spacing: 12) {
@@ -449,6 +339,24 @@ struct TodayView: View {
                 }
             }
         }
+    }
+
+    private var courseMeter: some View {
+        let passedCount = CourseBank.all.filter { CourseGate.mastered($0.id) }.count
+        return VStack(alignment: .leading, spacing: 8) {
+            Text("Kurs A1–A2 · \(passedCount) z \(CourseBank.all.count)")
+                .font(.headline)
+            Text("Liczba rośnie dopiero po napisaniu i powiedzeniu zdania.")
+                .font(.footnote)
+                .foregroundStyle(Theme.text2)
+            ThickBar(value: Double(passedCount) / Double(max(CourseBank.all.count, 1)))
+            Text("\(store.journal.xp) XP · seria \(store.streak) dni")
+                .font(.footnote)
+                .foregroundStyle(Theme.text2)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     private var planBlocks: [PlanBlock] {
@@ -840,6 +748,7 @@ struct ListenView: View {
     @State private var heardOnce = false
     @State private var saved = false
     @State private var voices: [(id: String, name: String)] = []
+    @State private var mode = 0
 
     private var item: CoachData.ListenQ? { index < deck.count ? deck[index] : nil }
     private var finished: Bool { !deck.isEmpty && index >= deck.count }
@@ -847,7 +756,14 @@ struct ListenView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                if finished {
+                Picker("Tryb", selection: $mode) {
+                    Text("Polecenia").tag(0)
+                    Text("Rozmowy").tag(1)
+                }
+                .pickerStyle(.segmented)
+                if mode == 1 {
+                    DialogDrill()
+                } else if finished {
                     LessonDone(title: "Gotowe", line: "Trafione: \(store.journal.listenOk) z \(store.journal.listenTries). Następnym razem będą inne polecenia.")
                     Button {
                         loadDeck(forceAll: true)

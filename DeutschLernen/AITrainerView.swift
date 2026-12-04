@@ -71,7 +71,35 @@ struct TrainScene: Identifiable, Hashable {
             who: "Jesteś wynajmującym. Uczeń dzwoni, bo ogrzewanie nie działa.",
             de: "Ja, hallo? Was gibt es denn?",
             pl: "Tak, halo? O co chodzi?",
-            chips: ["Die Heizung geht nicht.", "Die Wohnung ist kalt.", "Können Sie heute kommen?"])
+            chips: ["Die Heizung geht nicht.", "Die Wohnung ist kalt.", "Können Sie heute kommen?"]),
+        TrainScene(
+            id: "pierwszy", title: "Pierwszy dzień w pracy", group: "Praca", level: "A2", minutes: 5, icon: "figure.walk",
+            tags: "erster Tag, Chef, Rampe",
+            who: "Jesteś szefem. Uczeń jest pierwszy dzień w pracy i nie wie, od czego zacząć.",
+            de: "Du bist neu. Was soll ich zuerst machen? Sag mir, wo du anfängst.",
+            pl: "Jesteś nowy. Pytasz, co najpierw. Powiedz, gdzie zaczynasz.",
+            chips: []),
+        TrainScene(
+            id: "niejasne", title: "Niejasne polecenie", group: "Praca", level: "A2", minutes: 4, icon: "questionmark.circle",
+            tags: "wiederholen, langsamer",
+            who: "Jesteś szefem i mówisz za szybko. Uczeń ma poprosić o powtórzenie.",
+            de: "Räum das sofort weg und bring das andere mit. Hast du das?",
+            pl: "Zaraz to odsuń i przynieś to drugie. Masz to?",
+            chips: []),
+        TrainScene(
+            id: "telefon-misja", title: "Telefon, że się spóźnię", group: "Praca", level: "A2", minutes: 4, icon: "phone",
+            tags: "Anruf, Verspätung",
+            who: "Odbierasz telefon w firmie. Uczeń dzwoni, że autobus stoi.",
+            de: "Firma Meier, guten Tag. Wer spricht?",
+            pl: "Firma Meier, dzień dobry. Kto mówi?",
+            chips: []),
+        TrainScene(
+            id: "termin", title: "Umawiam termin", group: "Urzędy (Amt)", level: "A2", minutes: 4, icon: "calendar",
+            tags: "Termin, Montag",
+            who: "Jesteś w rejestracji. Uczeń chce termin w poniedziałek rano.",
+            de: "Guten Tag. Wofür brauchen Sie einen Termin?",
+            pl: "Dzień dobry. Na co potrzebuje pan terminu?",
+            chips: [])
     ]
 }
 
@@ -229,6 +257,8 @@ struct TrainerChat: View {
             .foregroundStyle(Theme.ok)
             Text("AI Trener").font(.headline)
             Spacer()
+            Button("Koniec") { Task { await wrapUp() } }
+                .buttonStyle(MatteGlassButton())
             Button { showPL.toggle() } label: {
                 Text(showPL ? "PL" : "DE")
                     .font(.subheadline.weight(.bold))
@@ -354,9 +384,25 @@ struct TrainerChat: View {
             let parsed = Self.split(reply)
             lines.append(TrainLine(mine: false, de: parsed.de, pl: parsed.pl))
             if !parsed.chips.isEmpty { chips = parsed.chips }
-            // The assistant replying does not prove that the learner spoke correctly.
-            // Do not inflate speaking accuracy until the learner's answer is evaluated.
             Talk.de(parsed.de, rate: 0.46)
+        } catch {
+            errorText = error.localizedDescription
+        }
+    }
+
+    private func wrapUp() async {
+        guard !loading else { return }
+        let transcript = lines.map { ($0.mine ? "Uczeń: " : "Trener: ") + ($0.de.isEmpty ? $0.pl : $0.de) }.joined(separator: "\n")
+        loading = true
+        errorText = ""
+        defer { loading = false }
+        do {
+            let reply = try await Gemini.send(
+                messages: [GeminiMessage(role: "user", text: transcript.isEmpty ? "Uczeń nic nie powiedział." : transcript)],
+                system: "Podsumuj misję po polsku w czterech krótkich zdaniach: co poszło dobrze, jakie błędy, poprawne zdania po niemiecku, co powtórzyć. Bez nowej scenki.",
+                route: .geminiFirst
+            )
+            lines.append(TrainLine(mine: false, de: "Podsumowanie", pl: reply))
         } catch {
             errorText = error.localizedDescription
         }
@@ -366,15 +412,16 @@ struct TrainerChat: View {
         """
         \(scene.who)
         Uczeń jest Polakiem. Aktualny poziom i lekcja: \(CourseGate.brief())
-        Zadaj jedno pytanie. Poczekaj na odpowiedź. Błąd popraw po polsku w linii PL i poproś, żeby powiedział zdanie jeszcze raz.
+        Zadaj jedno pytanie i poczekaj. Nie podawaj gotowych odpowiedzi, dopóki uczeń nie napisze POMOC.
+        Błąd popraw po polsku w linii PL i poproś, żeby powiedział zdanie jeszcze raz.
         Rozmawiaj tylko w tej scence. Nie zmieniaj miejsca.
         Odpowiedz dokładnie w tym formacie, bez markdownu:
-        DE: dwa krótkie zdania po niemiecku i jedno pytanie.
+        DE: jedno albo dwa krótkie zdania po niemiecku i jedno pytanie.
         PL: dokładne polskie tłumaczenie części DE.
-        A: krótkie niemieckie zdanie, którym uczeń może odpowiedzieć
-        B: drugie takie zdanie
-        C: trzecie takie zdanie
-        Jak uczeń zrobi błąd, w PL dopisz jednym zdaniem poprawkę.
+        A:
+        B:
+        C:
+        Linie A, B i C zostaw puste, chyba że uczeń napisał POMOC. Wtedy wpisz trzy krótkie odpowiedzi.
         Postęp: \(store.progressSummary())
         """
     }
